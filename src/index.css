@@ -5,6 +5,22 @@
   box-sizing: border-box;
 }
 
+:root {
+  /* Shared brand palette (pulled from the invite graphic) — defined
+     globally rather than per-page so site-wide chrome like the top bar,
+     and any future pages, can all reference the same tokens. */
+  --rw-maroon: #7a1f2b;
+  --rw-maroon-dark: #591420;
+  --rw-gold: #b5892b;
+  --rw-cream: #fbf3e3;
+  --rw-cream-dark: #f2e6cc;
+  --rw-ink: #3a2a1c;
+  /* Georgia has no Telugu/Devanagari glyphs; the system sans-serif fallbacks
+     cover those scripts on every major OS, so Latin text still renders serif
+     while Telugu/Hindi text falls through to a script that actually has them. */
+  --rw-font: Georgia, 'Times New Roman', 'Noto Sans Telugu', 'Noto Sans Devanagari', serif;
+}
+
 html,
 body {
   margin: 0;

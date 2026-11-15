@@ -1,48 +1,13 @@
-/* Palette pulled from the invite graphic (maroon / gold / cream). */
+/* Palette tokens (--rw-*) come from :root in index.css, shared with the
+   site-wide TopBar and any future pages. */
 
 .rw-page {
-  --rw-maroon: #7a1f2b;
-  --rw-maroon-dark: #591420;
-  --rw-gold: #b5892b;
-  --rw-cream: #fbf3e3;
-  --rw-cream-dark: #f2e6cc;
-  --rw-ink: #3a2a1c;
-
   min-height: 100vh;
   background: var(--rw-cream);
   color: var(--rw-ink);
-  /* Georgia has no Telugu/Devanagari glyphs; the system sans-serif fallbacks
-     cover those scripts on every major OS, so Latin text still renders serif
-     while Telugu/Hindi text falls through to a script that actually has them. */
-  font-family: Georgia, 'Times New Roman', 'Noto Sans Telugu', 'Noto Sans Devanagari', serif;
+  font-family: var(--rw-font);
   padding: 0 0 4rem;
   box-sizing: border-box;
-}
-
-.rw-lang-switcher {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: 0.5rem;
-  margin-bottom: 1.25rem;
-}
-
-.rw-lang-btn {
-  font-family: inherit;
-  font-size: 0.8rem;
-  background: transparent;
-  color: var(--rw-cream);
-  border: 1px solid rgba(251, 243, 227, 0.4);
-  border-radius: 999px;
-  padding: 0.3rem 0.85rem;
-  cursor: pointer;
-}
-
-.rw-lang-btn-active {
-  background: var(--rw-cream);
-  color: var(--rw-maroon-dark);
-  border-color: var(--rw-cream);
-  font-weight: bold;
 }
 
 .rw-page *,

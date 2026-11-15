@@ -1,36 +1,17 @@
-import React, { useState } from 'react';
+import React from 'react';
 import { WEDDING, SCHEDULE } from './weddingData';
 import { buildEventIcs, buildFullScheduleIcs, downloadIcs } from './ics';
-import { LANGUAGES, DEFAULT_LANGUAGE, UI_TEXT, DAY_LABELS, EVENT_TITLES, WEDDING_TITLE } from './translations';
+import { DEFAULT_LANGUAGE, UI_TEXT, DAY_LABELS, EVENT_TITLES, WEDDING_TITLE } from './translations';
+import { useLanguage } from '../LanguageContext';
 import ChatWidget from './ChatWidget';
 import './WeddingPage.css';
-
-const LANGUAGE_STORAGE_KEY = 'rw-wedding-lang';
 
 function slug(text) {
   return text.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)/g, '');
 }
 
-function readStoredLanguage() {
-  try {
-    const stored = localStorage.getItem(LANGUAGE_STORAGE_KEY);
-    return LANGUAGES.some((lang) => lang.code === stored) ? stored : DEFAULT_LANGUAGE;
-  } catch {
-    return DEFAULT_LANGUAGE;
-  }
-}
-
 export default function WeddingPage() {
-  const [language, setLanguage] = useState(readStoredLanguage);
-
-  const handleLanguageChange = (code) => {
-    setLanguage(code);
-    try {
-      localStorage.setItem(LANGUAGE_STORAGE_KEY, code);
-    } catch {
-      // ignore storage failures (private browsing, etc.)
-    }
-  };
+  const { language } = useLanguage();
 
   const t = (key) => UI_TEXT[language][key] ?? UI_TEXT[DEFAULT_LANGUAGE][key];
   const translateDay = (dayLabel) => DAY_LABELS[dayLabel]?.[language] ?? dayLabel;
@@ -59,19 +40,6 @@ export default function WeddingPage() {
   return (
     <div className="rw-page">
       <header className="rw-hero">
-        <div className="rw-lang-switcher">
-          {LANGUAGES.map((lang) => (
-            <button
-              key={lang.code}
-              type="button"
-              className={`rw-lang-btn${lang.code === language ? ' rw-lang-btn-active' : ''}`}
-              onClick={() => handleLanguageChange(lang.code)}
-            >
-              {lang.label}
-            </button>
-          ))}
-        </div>
-
         <p className="rw-hero-eyebrow">{t('eyebrow')}</p>
         <h1 className="rw-hero-title">{WEDDING_TITLE[language] ?? WEDDING_TITLE[DEFAULT_LANGUAGE]}</h1>
         <p className="rw-hero-subtitle">{t('subtitle')}</p>

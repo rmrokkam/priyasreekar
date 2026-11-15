@@ -1,0 +1,47 @@
+.site-topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  padding: 0.75rem 1.25rem;
+  background: var(--rw-maroon-dark);
+  color: var(--rw-cream);
+  font-family: var(--rw-font);
+}
+
+.site-topbar-left {
+  display: flex;
+  align-items: center;
+  gap: 1.5rem;
+}
+
+.site-topbar-logo {
+  height: 40px;
+  width: auto;
+  display: block;
+}
+
+.site-topbar-lang {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.site-lang-btn {
+  font-family: inherit;
+  font-size: 0.8rem;
+  background: transparent;
+  color: var(--rw-cream);
+  border: 1px solid rgba(251, 243, 227, 0.4);
+  border-radius: 999px;
+  padding: 0.3rem 0.85rem;
+  cursor: pointer;
+}
+
+.site-lang-btn-active {
+  background: var(--rw-cream);
+  color: var(--rw-maroon-dark);
+  border-color: var(--rw-cream);
+  font-weight: bold;
+}

@@ -1,0 +1,16 @@
+/* Minimal reset — this is a standalone app with no CSS framework, so the
+   browser's default body margin would otherwise show as a white border
+   around the page. */
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+}
+
+#root {
+  min-height: 100vh;
+}

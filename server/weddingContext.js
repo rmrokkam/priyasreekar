@@ -1,4 +1,5 @@
 import { WEDDING, SCHEDULE } from '../src/wedding/weddingData.js';
+import { getSheetData } from './sheetSync.js';
 
 // Renders the schedule into plain text for the assistant's system prompt.
 // This is the same SCHEDULE the frontend renders, so the agent's knowledge
@@ -28,10 +29,56 @@ export function buildScheduleContext() {
   return lines.join('\n').trim();
 }
 
+// Live data synced from the Google Sheet (see sheetSync.js) — rebuilt per
+// request rather than cached, so a sheet edit reaches the agent on its
+// next poll without needing a server restart.
+export function buildSheetContext() {
+  const { dressCodes, foodArrangements, rooms, travel, lastSynced } = getSheetData();
+  const lines = [];
+
+  if (dressCodes.length) {
+    lines.push('Dress code by event:');
+    for (const row of dressCodes) {
+      lines.push(`  - ${row.event}: Men - ${row.men || 'n/a'}; Women - ${row.women || 'n/a'}; Girls - ${row.girls || 'n/a'}; Boys - ${row.boys || 'n/a'}`);
+    }
+    lines.push('');
+  }
+
+  if (foodArrangements.length) {
+    lines.push('Food arrangements by date (where each meal is sourced from):');
+    for (const row of foodArrangements) {
+      lines.push(`  - ${row.date}: Breakfast - ${row.breakfast || 'n/a'}; Lunch - ${row.lunch || 'n/a'}; Dinner - ${row.dinner || 'n/a'}`);
+    }
+    lines.push('');
+  }
+
+  if (rooms.length) {
+    lines.push('Room assignments:');
+    for (const row of rooms) {
+      const dateRange = row.dates.length ? ` (staying: ${row.dates.join(', ')})` : '';
+      lines.push(`  - ${row.hotel}${row.roomType ? ` (${row.roomType})` : ''}: ${row.occupants.join(', ')}${dateRange}`);
+    }
+    lines.push('');
+  }
+
+  if (travel.length) {
+    lines.push('Travel (arrivals / departures):');
+    for (const row of travel) {
+      const arrival = row.arrivalDate ? `Arrives ${row.arrivalDate}${row.arrivalTime ? ` at ${row.arrivalTime}` : ''}${row.arrivalDetails ? ` (${row.arrivalDetails})` : ''}` : null;
+      const departure = row.departureDate ? `Departs ${row.departureDate}${row.departureDetails ? ` (${row.departureDetails})` : ''}` : null;
+      const who = row.familyMembers || row.departureFamilyMember || 'Unspecified guest(s)';
+      lines.push(`  - ${who}: ${[arrival, departure].filter(Boolean).join('; ') || 'details pending'}${row.pickUp ? `; pickup: ${row.pickUp}` : ''}${row.notes ? `; note: ${row.notes}` : ''}`);
+    }
+    lines.push('');
+  }
+
+  if (lastSynced) {
+    lines.push(`(This information was last synced from the wedding planning sheet at ${lastSynced}.)`);
+  }
+
+  return lines.join('\n').trim();
+}
+
 // Facts not yet finalized — listed explicitly so the assistant says "not
 // available yet" instead of guessing or refusing outright.
-export const PENDING_INFO = [
-  'Dress code / attire for each event is not finalized yet.',
-  'Hotel and travel/stay assignments are not available yet.',
-  'Exact venue addresses are not available yet (only venue names are known so far).',
-];
+export const PENDING_INFO = ['Exact venue addresses are not available yet (only venue names are known so far).', 'Car assignments are still being finalized.'];

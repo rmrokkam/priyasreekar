@@ -2,8 +2,11 @@ import 'dotenv/config';
 import express from 'express';
 import path from 'path';
 import { fileURLToPath } from 'url';
+import rateLimit from 'express-rate-limit';
 import { askWeddingAssistant } from './anthropicClient.js';
 import { perIpChatLimiter, dailyBudgetGuard, MAX_MESSAGE_LENGTH } from './rateLimiter.js';
+import { startSheetSync, syncSheetData } from './sheetSync.js';
+import { getEventEnrichment } from './sheetEnrichment.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const distDir = path.join(__dirname, '..', 'dist');
@@ -35,6 +38,22 @@ app.post('/api/wedding/chat', perIpChatLimiter, dailyBudgetGuard, async (req, re
   }
 });
 
+app.get('/api/wedding/data', (req, res) => {
+  res.json(getEventEnrichment());
+});
+
+const refreshLimiter = rateLimit({ windowMs: 10 * 60 * 1000, limit: 5, standardHeaders: true, legacyHeaders: false });
+
+app.post('/api/wedding/refresh', refreshLimiter, async (req, res) => {
+  try {
+    await syncSheetData();
+    res.json(getEventEnrichment());
+  } catch (error) {
+    console.error('Manual sheet refresh failed:', error);
+    res.status(502).json({ error: 'Could not refresh from the sheet right now.' });
+  }
+});
+
 app.use(express.static(distDir));
 
 // SPA fallback for client-side routing — must come after the API routes
@@ -47,4 +66,5 @@ app.use((req, res) => {
 const PORT = process.env.PORT || 3001;
 app.listen(PORT, () => {
   console.log(`Server listening on port ${PORT}`);
+  startSheetSync();
 });

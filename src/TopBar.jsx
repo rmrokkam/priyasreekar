@@ -1,20 +1,25 @@
 import React from 'react';
-import { LANGUAGES } from './wedding/translations';
+import { NavLink } from 'react-router-dom';
+import { LANGUAGES, UI_TEXT, DEFAULT_LANGUAGE } from './wedding/translations';
 import { useLanguage } from './LanguageContext';
 import './TopBar.css';
 
-// Site-wide header. Currently just the language switcher (top-right); the
-// left side is reserved for nav links once more pages/sections exist
-// (schedule / stay / registry, etc.) so this doesn't need restructuring
-// later — just fill in `site-topbar-left`.
 export default function TopBar() {
   const { language, setLanguage } = useLanguage();
+  const t = (key) => UI_TEXT[language][key] ?? UI_TEXT[DEFAULT_LANGUAGE][key];
 
   return (
     <header className="site-topbar">
       <div className="site-topbar-left">
         <img src="/logo.png" alt="Priya &amp; Sreekar" className="site-topbar-logo" />
-        <nav className="site-topbar-nav" aria-label="Site navigation" />
+        <nav className="site-topbar-nav" aria-label="Site navigation">
+          <NavLink to="/" end className={({ isActive }) => `site-nav-link${isActive ? ' site-nav-link-active' : ''}`}>
+            {t('navSchedule')}
+          </NavLink>
+          <NavLink to="/stay" className={({ isActive }) => `site-nav-link${isActive ? ' site-nav-link-active' : ''}`}>
+            {t('navStay')}
+          </NavLink>
+        </nav>
       </div>
       <div className="site-topbar-lang">
         {LANGUAGES.map((lang) => (

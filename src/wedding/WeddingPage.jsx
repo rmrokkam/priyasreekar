@@ -3,6 +3,7 @@ import { WEDDING, SCHEDULE } from './weddingData';
 import { buildEventIcs, buildFullScheduleIcs, downloadIcs } from './ics';
 import { DEFAULT_LANGUAGE, UI_TEXT, DAY_LABELS, EVENT_TITLES, WEDDING_TITLE } from './translations';
 import { useLanguage } from '../LanguageContext';
+import { useSheetData } from '../useSheetData';
 import ChatWidget from './ChatWidget';
 import './WeddingPage.css';
 
@@ -10,8 +11,22 @@ function slug(text) {
   return text.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)/g, '');
 }
 
+function formatDressCode(code, t) {
+  if (!code) return null;
+  const parts = [
+    ['men', code.men],
+    ['women', code.women],
+    ['girls', code.girls],
+    ['boys', code.boys],
+  ]
+    .filter(([, value]) => value && value !== '—')
+    .map(([key, value]) => `${t(key)}: ${value}`);
+  return parts.length ? parts.join(' · ') : null;
+}
+
 export default function WeddingPage() {
   const { language } = useLanguage();
+  const { dressCodeByEventId, foodByEventId } = useSheetData();
 
   const t = (key) => UI_TEXT[language][key] ?? UI_TEXT[DEFAULT_LANGUAGE][key];
   const translateDay = (dayLabel) => DAY_LABELS[dayLabel]?.[language] ?? dayLabel;
@@ -57,30 +72,44 @@ export default function WeddingPage() {
               <span className="rw-day-date">{day.dateDisplay}</span>
             </div>
             <ul className="rw-event-list">
-              {day.events.map((event) => (
-                <li className="rw-event-row" key={event.id}>
-                  <div className="rw-event-time">{formatEventTime(event)}</div>
-                  <div className="rw-event-main">
-                    <div className="rw-event-title">{translateEventTitle(event.id, event.title)}</div>
-                    <div className="rw-event-venue">
-                      {event.venue}
-                      {event.address ? (
-                        <a
-                          className="rw-event-directions"
-                          href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(event.address)}`}
-                          target="_blank"
-                          rel="noreferrer"
-                        >
-                          {t('getDirections')}
-                        </a>
+              {day.events.map((event) => {
+                const dressCode = formatDressCode(dressCodeByEventId[event.id], t);
+                const food = foodByEventId[event.id];
+                return (
+                  <li className="rw-event-row" key={event.id}>
+                    <div className="rw-event-time">{formatEventTime(event)}</div>
+                    <div className="rw-event-main">
+                      <div className="rw-event-title">{translateEventTitle(event.id, event.title)}</div>
+                      <div className="rw-event-venue">
+                        {event.venue}
+                        {event.address ? (
+                          <a
+                            className="rw-event-directions"
+                            href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(event.address)}`}
+                            target="_blank"
+                            rel="noreferrer"
+                          >
+                            {t('getDirections')}
+                          </a>
+                        ) : null}
+                      </div>
+                      {dressCode ? (
+                        <div className="rw-event-extra">
+                          <strong>{t('dressCode')}:</strong> {dressCode}
+                        </div>
+                      ) : null}
+                      {food ? (
+                        <div className="rw-event-extra">
+                          <strong>{t('food')}:</strong> {food}
+                        </div>
                       ) : null}
                     </div>
-                  </div>
-                  <button type="button" className="rw-btn rw-btn-ghost" onClick={() => handleAddEvent(day, event)}>
-                    {t('addCalendar')}
-                  </button>
-                </li>
-              ))}
+                    <button type="button" className="rw-btn rw-btn-ghost" onClick={() => handleAddEvent(day, event)}>
+                      {t('addCalendar')}
+                    </button>
+                  </li>
+                );
+              })}
             </ul>
           </section>
         ))}

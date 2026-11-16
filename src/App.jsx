@@ -1,16 +1,20 @@
 import React from 'react';
+import { BrowserRouter, Routes, Route } from 'react-router-dom';
 import { LanguageProvider } from './LanguageContext';
 import TopBar from './TopBar';
 import WeddingPage from './wedding/WeddingPage';
+import StayPage from './stay/StayPage';
 
-// Single page for now; once more sections/pages exist, this is where
-// routing gets added (TopBar + LanguageProvider stay, WeddingPage becomes
-// one of several routed pages below TopBar).
 export default function App() {
   return (
     <LanguageProvider>
-      <TopBar />
-      <WeddingPage />
+      <BrowserRouter>
+        <TopBar />
+        <Routes>
+          <Route path="/" element={<WeddingPage />} />
+          <Route path="/stay" element={<StayPage />} />
+        </Routes>
+      </BrowserRouter>
     </LanguageProvider>
   );
 }

@@ -175,6 +175,17 @@
   font-size: 0.8rem;
 }
 
+.rw-event-extra {
+  font-size: 0.82rem;
+  opacity: 0.75;
+  margin-top: 0.3rem;
+}
+
+.rw-event-extra strong {
+  color: var(--rw-maroon);
+  font-weight: bold;
+}
+
 @media (max-width: 560px) {
   .rw-event-row {
     flex-wrap: wrap;

@@ -136,7 +136,25 @@ function parseTravel(workbook) {
   return rows;
 }
 
-let cached = { dressCodes: [], foodArrangements: [], rooms: [], travel: [], lastSynced: null };
+function parseEventDetails(workbook) {
+  const ws = workbook.getWorksheet('Event Details');
+  if (!ws) return [];
+  const rows = [];
+  ws.eachRow((row, rowNumber) => {
+    if (rowNumber <= 2) return; // title row + header row
+    const label = cellText(row.getCell(2));
+    if (!label) return;
+    rows.push({
+      dateTimeRaw: cellText(row.getCell(1)),
+      label,
+      venue: cellText(row.getCell(3)),
+      address: cellText(row.getCell(6)),
+    });
+  });
+  return rows;
+}
+
+let cached = { dressCodes: [], foodArrangements: [], rooms: [], travel: [], eventDetails: [], lastSynced: null };
 
 export function getSheetData() {
   return cached;
@@ -156,6 +174,7 @@ export async function syncSheetData() {
     foodArrangements: parseFoodArrangements(workbook),
     rooms: parseRooms(workbook),
     travel: parseTravel(workbook),
+    eventDetails: parseEventDetails(workbook),
     lastSynced: new Date().toISOString(),
   };
   return cached;

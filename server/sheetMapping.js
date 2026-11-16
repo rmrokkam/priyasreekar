@@ -28,3 +28,38 @@ export const FOOD_EVENT_MAP = {
   'sat-dinner': { date: '2026-11-21', meal: 'dinner' },
   'sun-brunch': { date: '2026-11-22', meal: 'lunch' },
 };
+
+// Live-syncs time + address for events sourced from the "Event Details"
+// tab, matched by its exact "Event / Task" label text (same reasoning as
+// DRESS_CODE_EVENT_MAP — fixed mapping, not auto-discovery, so a brand new
+// row in the sheet doesn't silently appear as a guest-facing event without
+// a deliberate review). Deliberately excludes "General Notes" — those stay
+// editorial/manual (see weddingData.js), not overwritten by the sheet.
+//
+// displayKind:
+//   - 'onwards'/'exact': a single clock time parsed from the sheet
+//   - 'range': two labels (startLabel/endLabel), both parsed from the sheet
+//   - 'range-fixed-end': one label gives the start; the end stays whatever
+//     is hardcoded here, since the sheet doesn't state it
+//   - 'verbatim': shows the sheet's raw text if it isn't a parseable clock
+//     time (e.g. "Before Noon") — same fallback as the static data already
+//     used for these
+export const EVENT_DETAILS_MAP = {
+  'thu-airport-pickups': { label: 'Airport Pickups', displayKind: 'verbatim' },
+  'thu-sangeet': { label: 'Be at the Hall', displayKind: 'range-fixed-end', fixedEndDisplay: '12:00 AM', fixedEnd24: '00:00' },
+  'fri-photoshoot': { label: 'Photo Shoot', displayKind: 'onwards' },
+  'sat-haldi': { startLabel: 'Priya Ready for Haldi', endLabel: 'Haldi Completion', displayKind: 'range' },
+  'sat-pellikuturu': { label: 'Pelli Koothuru', displayKind: 'onwards' },
+  'sat-lunch': { label: 'Lunch', displayKind: 'verbatim' },
+  'sat-mehendi': { label: 'Mehendi', displayKind: 'onwards' },
+  'sun-vratam': {
+    label: 'Satyanarayana Swamy Vratham / Pooja with Priya',
+    displayKind: 'range-fixed-end',
+    fixedEndDisplay: '7:00 AM',
+    fixedEnd24: '07:00',
+  },
+  'sun-leave-vinukonda': { label: 'Leave for Vinukonda', displayKind: 'exact' },
+  'sun-groom-party-coordination': { label: 'Groom Party Coordination', displayKind: 'verbatim' },
+  'sun-bring-groom-party': { label: 'Bring Groom Party to Vididhi Illu', displayKind: 'exact' },
+  'sun-groom-party-lunch': { label: 'Arrange Groom Party Lunch', displayKind: 'verbatim' },
+};

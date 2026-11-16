@@ -26,12 +26,20 @@ function formatDressCode(code, t) {
 
 export default function WeddingPage() {
   const { language } = useLanguage();
-  const { dressCodeByEventId, foodByEventId } = useSheetData();
+  const { dressCodeByEventId, foodByEventId, scheduleOverrides } = useSheetData();
   const [dressCodeModal, setDressCodeModal] = useState(null);
 
   const t = (key) => UI_TEXT[language][key] ?? UI_TEXT[DEFAULT_LANGUAGE][key];
   const translateDay = (dayLabel) => DAY_LABELS[dayLabel]?.[language] ?? dayLabel;
   const translateEventTitle = (eventId, fallbackTitle) => EVENT_TITLES[eventId]?.[language] ?? fallbackTitle;
+
+  // Merges live-synced time/address updates (from the "Event Details" tab)
+  // onto the static schedule, so the page, the .ics export, and the AI
+  // chatbot all reflect the same current values.
+  const schedule = SCHEDULE.map((day) => ({
+    ...day,
+    events: day.events.map((event) => ({ ...event, ...(scheduleOverrides[event.id] || {}) })),
+  }));
 
   const formatEventTime = (event) => {
     if (event.timeKind === 'range') {
@@ -49,7 +57,7 @@ export default function WeddingPage() {
   };
 
   const handleAddFullSchedule = () => {
-    const ics = buildFullScheduleIcs(SCHEDULE);
+    const ics = buildFullScheduleIcs(schedule);
     downloadIcs('rokkam-wedding-schedule.ics', ics);
   };
 
@@ -66,7 +74,7 @@ export default function WeddingPage() {
       </header>
 
       <main className="rw-schedule">
-        {SCHEDULE.map((day) => (
+        {schedule.map((day) => (
           <section className="rw-day-card" key={day.date}>
             <div className="rw-day-header">
               <span className="rw-day-label">{translateDay(day.dayLabel)}</span>

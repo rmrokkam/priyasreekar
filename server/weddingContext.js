@@ -1,9 +1,12 @@
 import { WEDDING, SCHEDULE } from '../src/wedding/weddingData.js';
 import { getSheetData } from './sheetSync.js';
+import { getEventEnrichment } from './sheetEnrichment.js';
 
 // Renders the schedule into plain text for the assistant's system prompt.
-// This is the same SCHEDULE the frontend renders, so the agent's knowledge
-// and the page's displayed schedule can never drift apart.
+// This is the same SCHEDULE the frontend renders, merged with the same
+// live schedule-time/address overrides the frontend applies, so the
+// agent's knowledge and the page's displayed schedule can never drift
+// apart — including the live-synced "Event Details" time/location updates.
 function formatEventTime(event) {
   if (event.timeKind === 'range') {
     return `${event.displayStart} - ${event.displayEnd}`;
@@ -15,11 +18,13 @@ function formatEventTime(event) {
 }
 
 export function buildScheduleContext() {
+  const { scheduleOverrides } = getEventEnrichment();
   const lines = [`Wedding dates: ${WEDDING.dateRangeDisplay}`, ''];
 
   for (const day of SCHEDULE) {
     lines.push(`${day.dayLabel}, ${day.dateDisplay}:`);
-    for (const event of day.events) {
+    for (const baseEvent of day.events) {
+      const event = { ...baseEvent, ...(scheduleOverrides[baseEvent.id] || {}) };
       const venue = event.address ? `${event.venue} (${event.address})` : `${event.venue} (exact address not yet available)`;
       const note = event.note ? ` [Note: ${event.note}]` : '';
       lines.push(`  - ${formatEventTime(event)}: ${event.title} at ${venue}${note}`);

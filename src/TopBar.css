@@ -1,7 +1,10 @@
+/* Three independent flex children (logo, lang, nav) — not grouped in
+   wrapper divs — so each can be repositioned independently per breakpoint
+   via `order`/`flex-basis` below, rather than needing separate markup for
+   desktop vs. mobile. */
 .site-topbar {
   display: flex;
   align-items: center;
-  justify-content: space-between;
   flex-wrap: wrap;
   gap: 0.75rem;
   padding: 0.75rem 1.25rem;
@@ -10,19 +13,25 @@
   font-family: var(--rw-font);
 }
 
-.site-topbar-left {
-  display: flex;
-  align-items: center;
-  gap: 1.5rem;
-}
-
 .site-topbar-logo {
+  order: 1;
   height: 40px;
   width: auto;
   display: block;
 }
 
+/* Desktop/tablet-landscape: logo, then nav right after it, then lang
+   pushed all the way to the right on the same row. */
 .site-topbar-nav {
+  order: 2;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-right: auto;
+}
+
+.site-topbar-lang {
+  order: 3;
   display: flex;
   flex-wrap: wrap;
   gap: 0.5rem;
@@ -45,8 +54,14 @@
   transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease;
 }
 
-.site-nav-link:hover {
-  background: rgba(251, 243, 227, 0.2);
+/* Guarded to devices that actually support hovering (a real pointer) —
+   on touch, :hover gets simulated on tap and then stays "stuck" until the
+   next tap elsewhere, which briefly hid the gold "current page" highlight
+   behind this lighter hover tint right after navigating. */
+@media (hover: hover) {
+  .site-nav-link:hover {
+    background: rgba(251, 243, 227, 0.2);
+  }
 }
 
 /* Gold fill (not the language switcher's cream fill) so "current page" and
@@ -55,12 +70,6 @@
   background: var(--rw-gold);
   color: var(--rw-maroon-dark);
   border-color: var(--rw-gold);
-}
-
-.site-topbar-lang {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.5rem;
 }
 
 .site-lang-btn {
@@ -79,4 +88,22 @@
   color: var(--rw-maroon-dark);
   border-color: var(--rw-cream);
   font-weight: bold;
+}
+
+/* Phone and portrait-tablet widths: logo + language stay together on one
+   top row (language pushed to the top-right corner), and the nav links
+   move to their own full-width row underneath — rather than language
+   being the thing that wraps below, which read as an afterthought. */
+@media (max-width: 860px) {
+  .site-topbar-nav {
+    order: 3;
+    flex-basis: 100%;
+    margin-right: 0;
+    margin-top: 0.25rem;
+  }
+
+  .site-topbar-lang {
+    order: 2;
+    margin-left: auto;
+  }
 }

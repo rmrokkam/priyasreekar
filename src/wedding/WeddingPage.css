@@ -61,18 +61,10 @@
   transition: transform 0.15s ease, background 0.15s ease;
 }
 
-.rw-btn:hover {
-  transform: translateY(-1px);
-}
-
 .rw-btn-primary {
   background: var(--rw-gold);
   color: var(--rw-maroon-dark);
   font-weight: bold;
-}
-
-.rw-btn-primary:hover {
-  background: #c79c3f;
 }
 
 .rw-btn-ghost {
@@ -86,9 +78,21 @@
   text-decoration: none;
 }
 
-.rw-btn-ghost:hover {
-  background: var(--rw-maroon);
-  color: var(--rw-cream);
+/* Guarded to devices that actually support hovering — on touch, :hover
+   gets simulated on tap and stays "stuck" until the next tap elsewhere. */
+@media (hover: hover) {
+  .rw-btn:hover {
+    transform: translateY(-1px);
+  }
+
+  .rw-btn-primary:hover {
+    background: #c79c3f;
+  }
+
+  .rw-btn-ghost:hover {
+    background: var(--rw-maroon);
+    color: var(--rw-cream);
+  }
 }
 
 .rw-schedule {
@@ -115,9 +119,11 @@
   margin-top: 0.4rem;
 }
 
-.rw-dresscode-btn:hover {
-  background: var(--rw-maroon);
-  color: var(--rw-cream);
+@media (hover: hover) {
+  .rw-dresscode-btn:hover {
+    background: var(--rw-maroon);
+    color: var(--rw-cream);
+  }
 }
 
 .rw-modal-backdrop {

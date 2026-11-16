@@ -10,20 +10,7 @@ export default function TopBar() {
 
   return (
     <header className="site-topbar">
-      <div className="site-topbar-left">
-        <img src="/logo.png" alt="Priya &amp; Sreekar" className="site-topbar-logo" />
-        <nav className="site-topbar-nav" aria-label="Site navigation">
-          <NavLink to="/" end className={({ isActive }) => `site-nav-link${isActive ? ' site-nav-link-active' : ''}`}>
-            {t('navSchedule')}
-          </NavLink>
-          <NavLink to="/stay" className={({ isActive }) => `site-nav-link${isActive ? ' site-nav-link-active' : ''}`}>
-            {t('navStay')}
-          </NavLink>
-          <NavLink to="/travel" className={({ isActive }) => `site-nav-link${isActive ? ' site-nav-link-active' : ''}`}>
-            {t('navTravel')}
-          </NavLink>
-        </nav>
-      </div>
+      <img src="/logo.png" alt="Priya &amp; Sreekar" className="site-topbar-logo" />
       <div className="site-topbar-lang">
         {LANGUAGES.map((lang) => (
           <button
@@ -36,6 +23,17 @@ export default function TopBar() {
           </button>
         ))}
       </div>
+      <nav className="site-topbar-nav" aria-label="Site navigation">
+        <NavLink to="/" end className={({ isActive }) => `site-nav-link${isActive ? ' site-nav-link-active' : ''}`}>
+          {t('navSchedule')}
+        </NavLink>
+        <NavLink to="/stay" className={({ isActive }) => `site-nav-link${isActive ? ' site-nav-link-active' : ''}`}>
+          {t('navStay')}
+        </NavLink>
+        <NavLink to="/travel" className={({ isActive }) => `site-nav-link${isActive ? ' site-nav-link-active' : ''}`}>
+          {t('navTravel')}
+        </NavLink>
+      </nav>
     </header>
   );
 }

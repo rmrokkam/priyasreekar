@@ -15,8 +15,10 @@
   box-shadow: 0 6px 20px rgba(0, 0, 0, 0.25);
 }
 
-.rw-chat-fab:hover {
-  background: var(--rw-maroon-dark, #591420);
+@media (hover: hover) {
+  .rw-chat-fab:hover {
+    background: var(--rw-maroon-dark, #591420);
+  }
 }
 
 .rw-chat-panel {

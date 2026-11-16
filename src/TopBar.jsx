@@ -19,6 +19,9 @@ export default function TopBar() {
           <NavLink to="/stay" className={({ isActive }) => `site-nav-link${isActive ? ' site-nav-link-active' : ''}`}>
             {t('navStay')}
           </NavLink>
+          <NavLink to="/travel" className={({ isActive }) => `site-nav-link${isActive ? ' site-nav-link-active' : ''}`}>
+            {t('navTravel')}
+          </NavLink>
         </nav>
       </div>
       <div className="site-topbar-lang">

@@ -21,7 +21,8 @@ export function buildScheduleContext() {
     lines.push(`${day.dayLabel}, ${day.dateDisplay}:`);
     for (const event of day.events) {
       const venue = event.address ? `${event.venue} (${event.address})` : `${event.venue} (exact address not yet available)`;
-      lines.push(`  - ${formatEventTime(event)}: ${event.title} at ${venue}`);
+      const note = event.note ? ` [Note: ${event.note}]` : '';
+      lines.push(`  - ${formatEventTime(event)}: ${event.title} at ${venue}${note}`);
     }
     lines.push('');
   }

@@ -42,7 +42,8 @@ export const UI_TEXT = {
     boys: 'Boys',
     food: 'Food',
     navSchedule: 'Schedule',
-    navStay: 'Stay & Travel',
+    navStay: 'Stay',
+    navTravel: 'Travel',
     roomsHeading: 'Room Assignments',
     travelHeading: 'Travel (Arrivals & Departures)',
     arrival: 'Arrival',
@@ -71,7 +72,8 @@ export const UI_TEXT = {
     boys: 'అబ్బాయిలు',
     food: 'భోజనం',
     navSchedule: 'షెడ్యూల్',
-    navStay: 'బస & ప్రయాణం',
+    navStay: 'బస',
+    navTravel: 'ప్రయాణం',
     roomsHeading: 'గది కేటాయింపులు',
     travelHeading: 'ప్రయాణం (రాక & పోక)',
     arrival: 'రాక',
@@ -100,7 +102,8 @@ export const UI_TEXT = {
     boys: 'लड़के',
     food: 'भोजन',
     navSchedule: 'शेड्यूल',
-    navStay: 'ठहरना और यात्रा',
+    navStay: 'ठहरना',
+    navTravel: 'यात्रा',
     roomsHeading: 'कमरा आवंटन',
     travelHeading: 'यात्रा (आगमन और प्रस्थान)',
     arrival: 'आगमन',
@@ -118,6 +121,7 @@ export const DAY_LABELS = {
 };
 
 export const EVENT_TITLES = {
+  'thu-airport-pickups': { en: 'Airport Pickups', te: 'విమానాశ్రయం పికప్‌లు', hi: 'हवाई अड्डा पिकअप' },
   'thu-lunch': { en: 'Lunch', te: 'భోజనం', hi: 'दोपहर का भोजन' },
   'thu-sangeet': { en: 'Sangeet', te: 'సంగీత్', hi: 'संगीत' },
   'fri-photoshoot': { en: 'Family Photoshoot', te: 'కుటుంబ ఫోటోషూట్', hi: 'पारिवारिक फोटोशूट' },
@@ -129,7 +133,15 @@ export const EVENT_TITLES = {
   'sat-mehendi': { en: 'Mehendi', te: 'మెహందీ', hi: 'मेहंदी' },
   'sat-dinner': { en: 'Dinner', te: 'రాత్రి భోజనం', hi: 'रात्रि भोज' },
   'sun-vratam': { en: 'Vratam', te: 'వ్రతం', hi: 'व्रतम' },
+  'sun-leave-vinukonda': { en: 'Leave for Vinukonda', te: 'వినుకొండకు బయలుదేరడం', hi: 'विनुकोंडा के लिए प्रस्थान' },
   'sun-brunch': { en: 'Brunch', te: 'భోజనం', hi: 'दोपहर का भोजन' },
+  'sun-groom-party-coordination': { en: 'Groom Party Coordination', te: 'వరుడి పార్టీ సమన్వయం', hi: 'वर पक्ष समन्वय' },
+  'sun-bring-groom-party': {
+    en: 'Bring Groom Party to Vididhi Illu',
+    te: 'వరుడి పార్టీని విదిధి ఇల్లుకు తీసుకురావడం',
+    hi: 'वर पक्ष को विदिधि इल्लू लाना',
+  },
+  'sun-groom-party-lunch': { en: 'Arrange Groom Party Lunch', te: 'వరుడి పార్టీ భోజన ఏర్పాటు', hi: 'वर पक्ष के भोजन की व्यवस्था' },
   'sun-wedding-event': {
     en: 'Wedding Event (Programme Begins)',
     te: 'వివాహ కార్యక్రమం (ప్రారంభం)',

@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { WEDDING, SCHEDULE } from './weddingData';
 import { buildEventIcs, buildFullScheduleIcs, downloadIcs } from './ics';
 import { DEFAULT_LANGUAGE, UI_TEXT, DAY_LABELS, EVENT_TITLES, WEDDING_TITLE } from './translations';
@@ -27,6 +27,7 @@ function formatDressCode(code, t) {
 export default function WeddingPage() {
   const { language } = useLanguage();
   const { dressCodeByEventId, foodByEventId } = useSheetData();
+  const [dressCodeModal, setDressCodeModal] = useState(null);
 
   const t = (key) => UI_TEXT[language][key] ?? UI_TEXT[DEFAULT_LANGUAGE][key];
   const translateDay = (dayLabel) => DAY_LABELS[dayLabel]?.[language] ?? dayLabel;
@@ -77,7 +78,23 @@ export default function WeddingPage() {
                 const food = foodByEventId[event.id];
                 return (
                   <li className="rw-event-row" key={event.id}>
-                    <div className="rw-event-time">{formatEventTime(event)}</div>
+                    <div className="rw-event-time">
+                      {formatEventTime(event)}
+                      {dressCode ? (
+                        <button
+                          type="button"
+                          className="rw-dresscode-btn"
+                          onClick={() =>
+                            setDressCodeModal({
+                              title: translateEventTitle(event.id, event.title),
+                              code: dressCodeByEventId[event.id],
+                            })
+                          }
+                        >
+                          {t('dressCode')}
+                        </button>
+                      ) : null}
+                    </div>
                     <div className="rw-event-main">
                       <div className="rw-event-title">{translateEventTitle(event.id, event.title)}</div>
                       <div className="rw-event-venue">
@@ -93,20 +110,18 @@ export default function WeddingPage() {
                           </a>
                         ) : null}
                       </div>
-                      {dressCode ? (
-                        <div className="rw-event-extra">
-                          <strong>{t('dressCode')}:</strong> {dressCode}
-                        </div>
-                      ) : null}
                       {food ? (
                         <div className="rw-event-extra">
                           <strong>{t('food')}:</strong> {food}
                         </div>
                       ) : null}
+                      {event.note ? <div className="rw-event-extra rw-event-note">{event.note}</div> : null}
                     </div>
-                    <button type="button" className="rw-btn rw-btn-ghost" onClick={() => handleAddEvent(day, event)}>
-                      {t('addCalendar')}
-                    </button>
+                    {event.start ? (
+                      <button type="button" className="rw-btn rw-btn-ghost" onClick={() => handleAddEvent(day, event)}>
+                        {t('addCalendar')}
+                      </button>
+                    ) : null}
                   </li>
                 );
               })}
@@ -114,6 +129,41 @@ export default function WeddingPage() {
           </section>
         ))}
       </main>
+
+      {dressCodeModal ? (
+        <div className="rw-modal-backdrop" onClick={() => setDressCodeModal(null)}>
+          <div className="rw-modal" onClick={(e) => e.stopPropagation()}>
+            <div className="rw-modal-header">
+              <span>
+                {t('dressCode')} — {dressCodeModal.title}
+              </span>
+              <button
+                type="button"
+                className="rw-modal-close"
+                onClick={() => setDressCodeModal(null)}
+                aria-label={t('chatClose')}
+              >
+                ×
+              </button>
+            </div>
+            <dl className="rw-modal-dresscode">
+              {[
+                ['men', dressCodeModal.code.men],
+                ['women', dressCodeModal.code.women],
+                ['girls', dressCodeModal.code.girls],
+                ['boys', dressCodeModal.code.boys],
+              ]
+                .filter(([, value]) => value && value !== '—')
+                .map(([key, value]) => (
+                  <div className="rw-modal-dresscode-row" key={key}>
+                    <dt>{t(key)}</dt>
+                    <dd>{value}</dd>
+                  </div>
+                ))}
+            </dl>
+          </div>
+        </div>
+      ) : null}
 
       <ChatWidget t={t} />
     </div>

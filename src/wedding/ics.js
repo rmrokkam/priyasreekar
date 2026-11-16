@@ -41,7 +41,11 @@ export function buildEventIcs(dayDate, event) {
 }
 
 export function buildFullScheduleIcs(schedule) {
-  const vevents = schedule.flatMap((day) => day.events.flatMap((event) => buildVevent(day.date, event)));
+  // Events with no `start` (e.g. "Before Noon") have no real clock time to
+  // export — skip them rather than guess a time.
+  const vevents = schedule.flatMap((day) =>
+    day.events.filter((event) => event.start).flatMap((event) => buildVevent(day.date, event)),
+  );
   return ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Rokkam Wedding//EN', ...vevents, 'END:VCALENDAR'].join('\r\n');
 }
 

@@ -14,7 +14,7 @@ function formatDateKey(dateKey) {
 
 export default function StayPage() {
   const { language } = useLanguage();
-  const { rooms, travel, lastSynced } = useSheetData();
+  const { rooms, lastSynced } = useSheetData();
   const t = (key) => UI_TEXT[language][key] ?? UI_TEXT[DEFAULT_LANGUAGE][key];
 
   return (
@@ -40,40 +40,6 @@ export default function StayPage() {
                   <div className="stay-occupants">{room.occupants.join(', ')}</div>
                 </div>
                 {room.dates.length ? <div className="stay-dates">{room.dates.map(formatDateKey).join(', ')}</div> : null}
-              </li>
-            ))}
-          </ul>
-        </section>
-
-        <section className="rw-day-card">
-          <div className="rw-day-header">
-            <span className="rw-day-label">{t('travelHeading')}</span>
-          </div>
-          <ul className="stay-list">
-            {travel.map((row, i) => (
-              <li className="stay-row" key={i}>
-                <div className="stay-row-main">
-                  <div className="stay-hotel">{row.familyMembers || row.departureFamilyMember || '—'}</div>
-                  {row.arrivalDate ? (
-                    <div className="stay-travel-line">
-                      <strong>{t('arrival')}:</strong> {row.arrivalDate}
-                      {row.arrivalTime ? `, ${row.arrivalTime}` : ''}
-                      {row.arrivalDetails ? ` — ${row.arrivalDetails}` : ''}
-                    </div>
-                  ) : null}
-                  {row.departureDate ? (
-                    <div className="stay-travel-line">
-                      <strong>{t('departure')}:</strong> {row.departureDate}
-                      {row.departureDetails ? ` — ${row.departureDetails}` : ''}
-                    </div>
-                  ) : null}
-                  {row.pickUp ? (
-                    <div className="stay-travel-line">
-                      <strong>{t('pickup')}:</strong> {row.pickUp}
-                    </div>
-                  ) : null}
-                  {row.notes ? <div className="stay-travel-notes">{row.notes}</div> : null}
-                </div>
               </li>
             ))}
           </ul>

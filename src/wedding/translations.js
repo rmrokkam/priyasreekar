@@ -87,7 +87,7 @@ export const EVENT_TITLES = {
   'sat-mehendi': { en: 'Mehendi', te: 'మెహందీ', hi: 'मेहंदी' },
   'sat-dinner': { en: 'Dinner', te: 'రాత్రి భోజనం', hi: 'रात्रि भोज' },
   'sun-vratam': { en: 'Vratam', te: 'వ్రతం', hi: 'व्रतम' },
-  'sun-brunch': { en: 'Brunch', te: 'బ్రంచ్', hi: 'ब्रंच' },
+  'sun-brunch': { en: 'Brunch', te: 'భోజనం', hi: 'दोपहर का भोजन' },
   'sun-wedding-event': {
     en: 'Wedding Event (Programme Begins)',
     te: 'వివాహ కార్యక్రమం (ప్రారంభం)',

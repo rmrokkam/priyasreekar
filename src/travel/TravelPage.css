@@ -1,0 +1,81 @@
+/* Deliberately larger text and more spacing than the rest of the site —
+   this page is read by elderly/non-tech-savvy family members, so clarity
+   matters more here than density. Each traveler gets their own clearly
+   bounded card instead of being packed into one dense list. */
+
+.travel-heading {
+  margin: 0 0 1rem;
+  padding: 0 0.25rem;
+  color: var(--rw-maroon);
+  font-size: 1.4rem;
+  font-weight: bold;
+}
+
+.travel-cards {
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+}
+
+.travel-card {
+  background: #fff;
+  border-radius: 16px;
+  box-shadow: 0 4px 16px rgba(122, 31, 43, 0.08);
+  padding: 1.5rem 1.5rem 1.25rem;
+}
+
+.travel-name {
+  font-size: 1.3rem;
+  font-weight: bold;
+  color: var(--rw-maroon);
+  margin-bottom: 1rem;
+  padding-bottom: 0.75rem;
+  border-bottom: 2px solid var(--rw-cream-dark);
+}
+
+.travel-field {
+  margin-bottom: 1rem;
+}
+
+.travel-field:last-child {
+  margin-bottom: 0;
+}
+
+.travel-field-label {
+  font-size: 0.85rem;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--rw-gold);
+  font-weight: bold;
+  margin-bottom: 0.25rem;
+}
+
+.travel-field-value {
+  font-size: 1.2rem;
+  color: var(--rw-ink);
+  line-height: 1.4;
+}
+
+.travel-field-detail {
+  font-size: 1.05rem;
+  color: var(--rw-ink);
+  opacity: 0.8;
+  margin-top: 0.2rem;
+  line-height: 1.4;
+}
+
+.travel-note {
+  margin-top: 1rem;
+  padding-top: 0.9rem;
+  border-top: 1px solid var(--rw-cream-dark);
+  font-size: 1.05rem;
+  font-style: italic;
+  opacity: 0.8;
+  line-height: 1.4;
+}
+
+@media (max-width: 560px) {
+  .travel-card {
+    padding: 1.25rem 1.1rem 1rem;
+  }
+}

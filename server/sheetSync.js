@@ -25,14 +25,23 @@ function formatDateCell(date) {
   return date.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric', timeZone: 'UTC' });
 }
 
+// The sheet's own authors use a lone dash to mean "nothing here" (seen in
+// Travel, Dress Codes, etc.) — treat that as empty everywhere rather than
+// showing a stray "—" as if it were real content (e.g. "2:00 PM — —").
+function isPlaceholderDash(text) {
+  return text === '—' || text === '–' || text === '-';
+}
+
 function cellText(cell) {
   const value = cell?.value;
   if (value == null) return null;
   if (typeof value === 'object' && value.richText) {
-    return redactPhoneNumbers(value.richText.map((t) => t.text).join(''));
+    const text = redactPhoneNumbers(value.richText.map((t) => t.text).join(''));
+    return isPlaceholderDash(text) ? null : text;
   }
   if (value instanceof Date) return formatDateCell(value);
-  return redactPhoneNumbers(String(value).trim()) || null;
+  const text = redactPhoneNumbers(String(value).trim()) || null;
+  return text && isPlaceholderDash(text) ? null : text;
 }
 
 function toDateKey(value) {

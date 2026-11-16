@@ -5,6 +5,7 @@ import { UI_TEXT, DEFAULT_LANGUAGE, WEDDING_TITLE } from '../wedding/translation
 import ChatWidget from '../wedding/ChatWidget';
 import '../wedding/WeddingPage.css';
 import '../stay/StayPage.css';
+import './TravelPage.css';
 
 export default function TravelPage() {
   const { language } = useLanguage();
@@ -19,39 +20,43 @@ export default function TravelPage() {
       </header>
 
       <main className="rw-schedule">
-        <section className="rw-day-card">
-          <div className="rw-day-header">
-            <span className="rw-day-label">{t('travelHeading')}</span>
-          </div>
-          <ul className="stay-list">
-            {travel.map((row, i) => (
-              <li className="stay-row" key={i}>
-                <div className="stay-row-main">
-                  <div className="stay-hotel">{row.familyMembers || row.departureFamilyMember || '—'}</div>
-                  {row.arrivalDate ? (
-                    <div className="stay-travel-line">
-                      <strong>{t('arrival')}:</strong> {row.arrivalDate}
-                      {row.arrivalTime ? `, ${row.arrivalTime}` : ''}
-                      {row.arrivalDetails ? ` — ${row.arrivalDetails}` : ''}
-                    </div>
-                  ) : null}
-                  {row.departureDate ? (
-                    <div className="stay-travel-line">
-                      <strong>{t('departure')}:</strong> {row.departureDate}
-                      {row.departureDetails ? ` — ${row.departureDetails}` : ''}
-                    </div>
-                  ) : null}
-                  {row.pickUp ? (
-                    <div className="stay-travel-line">
-                      <strong>{t('pickup')}:</strong> {row.pickUp}
-                    </div>
-                  ) : null}
-                  {row.notes ? <div className="stay-travel-notes">{row.notes}</div> : null}
+        <h2 className="travel-heading">{t('travelHeading')}</h2>
+
+        <div className="travel-cards">
+          {travel.map((row, i) => (
+            <div className="travel-card" key={i}>
+              <div className="travel-name">{row.familyMembers || row.departureFamilyMember || '—'}</div>
+
+              {row.arrivalDate ? (
+                <div className="travel-field">
+                  <div className="travel-field-label">{t('arrival')}</div>
+                  <div className="travel-field-value">
+                    {row.arrivalDate}
+                    {row.arrivalTime ? `, ${row.arrivalTime}` : ''}
+                  </div>
+                  {row.arrivalDetails ? <div className="travel-field-detail">{row.arrivalDetails}</div> : null}
                 </div>
-              </li>
-            ))}
-          </ul>
-        </section>
+              ) : null}
+
+              {row.departureDate ? (
+                <div className="travel-field">
+                  <div className="travel-field-label">{t('departure')}</div>
+                  <div className="travel-field-value">{row.departureDate}</div>
+                  {row.departureDetails ? <div className="travel-field-detail">{row.departureDetails}</div> : null}
+                </div>
+              ) : null}
+
+              {row.pickUp ? (
+                <div className="travel-field">
+                  <div className="travel-field-label">{t('pickup')}</div>
+                  <div className="travel-field-value">{row.pickUp}</div>
+                </div>
+              ) : null}
+
+              {row.notes ? <div className="travel-note">{row.notes}</div> : null}
+            </div>
+          ))}
+        </div>
 
         {lastSynced ? (
           <p className="stay-last-synced">

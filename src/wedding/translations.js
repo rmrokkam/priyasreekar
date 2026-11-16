@@ -50,6 +50,8 @@ export const UI_TEXT = {
     departure: 'Departure',
     pickup: 'Pickup',
     lastUpdated: 'Last updated',
+    stayDates: 'Dates',
+    roomLabel: 'Room',
   },
   te: {
     eyebrow: 'మీకు ఆహ్వానం',
@@ -80,6 +82,8 @@ export const UI_TEXT = {
     departure: 'పోక',
     pickup: 'పికప్',
     lastUpdated: 'చివరిగా నవీకరించబడింది',
+    stayDates: 'తేదీలు',
+    roomLabel: 'గది',
   },
   hi: {
     eyebrow: 'आपको आमंत्रित किया गया है',
@@ -110,6 +114,8 @@ export const UI_TEXT = {
     departure: 'प्रस्थान',
     pickup: 'पिकअप',
     lastUpdated: 'आखिरी बार अपडेट किया गया',
+    stayDates: 'तारीखें',
+    roomLabel: 'कमरा',
   },
 };
 

@@ -4,8 +4,7 @@ import { useSheetData } from '../useSheetData';
 import { UI_TEXT, DEFAULT_LANGUAGE, WEDDING_TITLE } from '../wedding/translations';
 import ChatWidget from '../wedding/ChatWidget';
 import '../wedding/WeddingPage.css';
-import '../stay/StayPage.css';
-import './TravelPage.css';
+import '../ReadableCard.css';
 
 export default function TravelPage() {
   const { language } = useLanguage();
@@ -20,46 +19,46 @@ export default function TravelPage() {
       </header>
 
       <main className="rw-schedule">
-        <h2 className="travel-heading">{t('travelHeading')}</h2>
+        <h2 className="rc-heading">{t('travelHeading')}</h2>
 
-        <div className="travel-cards">
+        <div className="rc-cards">
           {travel.map((row, i) => (
-            <div className="travel-card" key={i}>
-              <div className="travel-name">{row.familyMembers || row.departureFamilyMember || '—'}</div>
+            <div className="rc-card" key={i}>
+              <div className="rc-card-title">{row.familyMembers || row.departureFamilyMember || '—'}</div>
 
               {row.arrivalDate ? (
-                <div className="travel-field">
-                  <div className="travel-field-label">{t('arrival')}</div>
-                  <div className="travel-field-value">
+                <div className="rc-field">
+                  <div className="rc-field-label">{t('arrival')}</div>
+                  <div className="rc-field-value">
                     {row.arrivalDate}
                     {row.arrivalTime ? `, ${row.arrivalTime}` : ''}
                   </div>
-                  {row.arrivalDetails ? <div className="travel-field-detail">{row.arrivalDetails}</div> : null}
+                  {row.arrivalDetails ? <div className="rc-field-detail">{row.arrivalDetails}</div> : null}
                 </div>
               ) : null}
 
               {row.departureDate ? (
-                <div className="travel-field">
-                  <div className="travel-field-label">{t('departure')}</div>
-                  <div className="travel-field-value">{row.departureDate}</div>
-                  {row.departureDetails ? <div className="travel-field-detail">{row.departureDetails}</div> : null}
+                <div className="rc-field">
+                  <div className="rc-field-label">{t('departure')}</div>
+                  <div className="rc-field-value">{row.departureDate}</div>
+                  {row.departureDetails ? <div className="rc-field-detail">{row.departureDetails}</div> : null}
                 </div>
               ) : null}
 
               {row.pickUp ? (
-                <div className="travel-field">
-                  <div className="travel-field-label">{t('pickup')}</div>
-                  <div className="travel-field-value">{row.pickUp}</div>
+                <div className="rc-field">
+                  <div className="rc-field-label">{t('pickup')}</div>
+                  <div className="rc-field-value">{row.pickUp}</div>
                 </div>
               ) : null}
 
-              {row.notes ? <div className="travel-note">{row.notes}</div> : null}
+              {row.notes ? <div className="rc-note">{row.notes}</div> : null}
             </div>
           ))}
         </div>
 
         {lastSynced ? (
-          <p className="stay-last-synced">
+          <p className="rc-last-synced">
             {t('lastUpdated')}: {new Date(lastSynced).toLocaleString()}
           </p>
         ) : null}

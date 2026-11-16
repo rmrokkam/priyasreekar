@@ -4,7 +4,7 @@ import { useSheetData } from '../useSheetData';
 import { UI_TEXT, DEFAULT_LANGUAGE, WEDDING_TITLE } from '../wedding/translations';
 import ChatWidget from '../wedding/ChatWidget';
 import '../wedding/WeddingPage.css';
-import './StayPage.css';
+import '../ReadableCard.css';
 
 function formatDateKey(dateKey) {
   const [, month, day] = dateKey.split('-').map(Number);
@@ -25,28 +25,33 @@ export default function StayPage() {
       </header>
 
       <main className="rw-schedule">
-        <section className="rw-day-card">
-          <div className="rw-day-header">
-            <span className="rw-day-label">{t('roomsHeading')}</span>
-          </div>
-          <ul className="stay-list">
-            {rooms.map((room, i) => (
-              <li className="stay-row" key={i}>
-                <div className="stay-row-main">
-                  <div className="stay-hotel">
-                    {room.hotel}
-                    {room.roomType ? ` — ${room.roomType}` : ''}
-                  </div>
-                  <div className="stay-occupants">{room.occupants.join(', ')}</div>
+        <h2 className="rc-heading">{t('roomsHeading')}</h2>
+
+        <div className="rc-cards">
+          {rooms.map((room, i) => (
+            <div className="rc-card" key={i}>
+              <div className="rc-card-title">{room.occupants.join(', ')}</div>
+
+              <div className="rc-field">
+                <div className="rc-field-label">{t('roomLabel')}</div>
+                <div className="rc-field-value">
+                  {room.hotel}
+                  {room.roomType ? ` — ${room.roomType}` : ''}
                 </div>
-                {room.dates.length ? <div className="stay-dates">{room.dates.map(formatDateKey).join(', ')}</div> : null}
-              </li>
-            ))}
-          </ul>
-        </section>
+              </div>
+
+              {room.dates.length ? (
+                <div className="rc-field">
+                  <div className="rc-field-label">{t('stayDates')}</div>
+                  <div className="rc-field-value">{room.dates.map(formatDateKey).join(', ')}</div>
+                </div>
+              ) : null}
+            </div>
+          ))}
+        </div>
 
         {lastSynced ? (
-          <p className="stay-last-synced">
+          <p className="rc-last-synced">
             {t('lastUpdated')}: {new Date(lastSynced).toLocaleString()}
           </p>
         ) : null}

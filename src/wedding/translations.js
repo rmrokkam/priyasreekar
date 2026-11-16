@@ -52,6 +52,8 @@ export const UI_TEXT = {
     lastUpdated: 'Last updated',
     stayDates: 'Dates',
     roomLabel: 'Room',
+    timeLabel: 'Time',
+    venueLabel: 'Venue',
   },
   te: {
     eyebrow: 'మీకు ఆహ్వానం',
@@ -84,6 +86,8 @@ export const UI_TEXT = {
     lastUpdated: 'చివరిగా నవీకరించబడింది',
     stayDates: 'తేదీలు',
     roomLabel: 'గది',
+    timeLabel: 'సమయం',
+    venueLabel: 'వేదిక',
   },
   hi: {
     eyebrow: 'आपको आमंत्रित किया गया है',
@@ -116,6 +120,8 @@ export const UI_TEXT = {
     lastUpdated: 'आखिरी बार अपडेट किया गया',
     stayDates: 'तारीखें',
     roomLabel: 'कमरा',
+    timeLabel: 'समय',
+    venueLabel: 'स्थान',
   },
 };
 

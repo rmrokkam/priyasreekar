@@ -76,12 +76,14 @@
 }
 
 .rw-btn-ghost {
+  display: inline-block;
   background: transparent;
   color: var(--rw-maroon);
   border-color: var(--rw-maroon);
-  font-size: 0.8rem;
-  padding: 0.4rem 0.9rem;
+  font-size: 0.9rem;
+  padding: 0.5rem 1.1rem;
   white-space: nowrap;
+  text-decoration: none;
 }
 
 .rw-btn-ghost:hover {
@@ -95,117 +97,22 @@
   padding: 0 1.25rem;
   display: flex;
   flex-direction: column;
-  gap: 1.75rem;
-}
-
-.rw-day-card {
-  background: #fff;
-  border: 1px solid var(--rw-cream-dark);
-  border-radius: 14px;
-  overflow: hidden;
-  box-shadow: 0 4px 16px rgba(122, 31, 43, 0.08);
-}
-
-.rw-day-header {
-  background: var(--rw-cream-dark);
-  padding: 0.9rem 1.25rem;
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  gap: 0.4rem 0.6rem;
-}
-
-.rw-day-label {
-  font-weight: bold;
-  color: var(--rw-maroon);
-  font-size: 1.1rem;
-}
-
-.rw-day-date {
-  color: var(--rw-ink);
-  opacity: 0.75;
-  font-size: 0.95rem;
-}
-
-.rw-event-list {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-}
-
-.rw-event-row {
-  display: flex;
-  align-items: center;
-  gap: 1rem;
-  padding: 0.9rem 1.25rem;
-  border-top: 1px solid var(--rw-cream-dark);
-}
-
-.rw-event-row:first-child {
-  border-top: none;
-}
-
-.rw-event-time {
-  flex: 0 0 150px;
-  font-size: 0.9rem;
-  color: var(--rw-maroon);
-  font-weight: bold;
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 0.4rem;
-}
-
-.rw-event-main {
-  flex: 1 1 auto;
-  min-width: 0;
-}
-
-.rw-event-title {
-  font-size: 1.05rem;
-}
-
-.rw-event-venue {
-  font-size: 0.9rem;
-  opacity: 0.8;
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.5rem;
-  align-items: center;
-}
-
-.rw-event-directions {
-  color: var(--rw-maroon);
-  font-size: 0.8rem;
-}
-
-.rw-event-extra {
-  font-size: 0.82rem;
-  opacity: 0.75;
-  margin-top: 0.3rem;
-}
-
-.rw-event-extra strong {
-  color: var(--rw-maroon);
-  font-weight: bold;
-}
-
-.rw-event-note {
-  font-style: italic;
+  gap: 2rem;
 }
 
 .rw-dresscode-btn {
   display: inline-flex;
   align-items: center;
   font-family: inherit;
-  font-size: 0.78rem;
+  font-size: 0.85rem;
   font-weight: bold;
   color: var(--rw-maroon);
   background: var(--rw-cream-dark);
   border: 1px solid var(--rw-maroon);
   border-radius: 999px;
-  padding: 0.25rem 0.75rem;
+  padding: 0.3rem 0.85rem;
   cursor: pointer;
+  margin-top: 0.4rem;
 }
 
 .rw-dresscode-btn:hover {
@@ -278,18 +185,4 @@
   margin: 0;
   font-size: 1.05rem;
   color: var(--rw-ink);
-}
-
-@media (max-width: 560px) {
-  .rw-event-row {
-    flex-wrap: wrap;
-  }
-
-  .rw-event-time {
-    flex: 1 1 100%;
-  }
-
-  .rw-btn-ghost {
-    flex: 1 1 100%;
-  }
 }

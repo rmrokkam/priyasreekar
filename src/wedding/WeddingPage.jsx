@@ -5,6 +5,7 @@ import { DEFAULT_LANGUAGE, UI_TEXT, DAY_LABELS, EVENT_TITLES, WEDDING_TITLE } fr
 import { useLanguage } from '../LanguageContext';
 import { useSheetData } from '../useSheetData';
 import ChatWidget from './ChatWidget';
+import '../ReadableCard.css';
 import './WeddingPage.css';
 
 function slug(text) {
@@ -75,19 +76,21 @@ export default function WeddingPage() {
 
       <main className="rw-schedule">
         {schedule.map((day) => (
-          <section className="rw-day-card" key={day.date}>
-            <div className="rw-day-header">
-              <span className="rw-day-label">{translateDay(day.dayLabel)}</span>
-              <span className="rw-day-date">{day.dateDisplay}</span>
-            </div>
-            <ul className="rw-event-list">
+          <section key={day.date}>
+            <h2 className="rc-day-heading">
+              {translateDay(day.dayLabel)} <span className="rc-day-heading-date">{day.dateDisplay}</span>
+            </h2>
+            <div className="rc-cards">
               {day.events.map((event) => {
                 const dressCode = formatDressCode(dressCodeByEventId[event.id], t);
                 const food = foodByEventId[event.id];
                 return (
-                  <li className="rw-event-row" key={event.id}>
-                    <div className="rw-event-time">
-                      {formatEventTime(event)}
+                  <div className="rc-card" key={event.id}>
+                    <div className="rc-card-title">{translateEventTitle(event.id, event.title)}</div>
+
+                    <div className="rc-field">
+                      <div className="rc-field-label">{t('timeLabel')}</div>
+                      <div className="rc-field-value">{formatEventTime(event)}</div>
                       {dressCode ? (
                         <button
                           type="button"
@@ -103,13 +106,31 @@ export default function WeddingPage() {
                         </button>
                       ) : null}
                     </div>
-                    <div className="rw-event-main">
-                      <div className="rw-event-title">{translateEventTitle(event.id, event.title)}</div>
-                      <div className="rw-event-venue">
-                        {event.venue}
+
+                    <div className="rc-field">
+                      <div className="rc-field-label">{t('venueLabel')}</div>
+                      <div className="rc-field-value">{event.venue}</div>
+                    </div>
+
+                    {food ? (
+                      <div className="rc-field">
+                        <div className="rc-field-label">{t('food')}</div>
+                        <div className="rc-field-value">{food}</div>
+                      </div>
+                    ) : null}
+
+                    {event.note ? <div className="rc-note">{event.note}</div> : null}
+
+                    {event.start || event.address ? (
+                      <div className="rc-card-actions">
+                        {event.start ? (
+                          <button type="button" className="rw-btn rw-btn-ghost" onClick={() => handleAddEvent(day, event)}>
+                            {t('addCalendar')}
+                          </button>
+                        ) : null}
                         {event.address ? (
                           <a
-                            className="rw-event-directions"
+                            className="rw-btn rw-btn-ghost"
                             href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(event.address)}`}
                             target="_blank"
                             rel="noreferrer"
@@ -118,22 +139,11 @@ export default function WeddingPage() {
                           </a>
                         ) : null}
                       </div>
-                      {food ? (
-                        <div className="rw-event-extra">
-                          <strong>{t('food')}:</strong> {food}
-                        </div>
-                      ) : null}
-                      {event.note ? <div className="rw-event-extra rw-event-note">{event.note}</div> : null}
-                    </div>
-                    {event.start ? (
-                      <button type="button" className="rw-btn rw-btn-ghost" onClick={() => handleAddEvent(day, event)}>
-                        {t('addCalendar')}
-                      </button>
                     ) : null}
-                  </li>
+                  </div>
                 );
               })}
-            </ul>
+            </div>
           </section>
         ))}
       </main>

@@ -4,13 +4,19 @@ import cron from 'node-cron';
 const SHEET_EXPORT_URL = 'https://docs.google.com/spreadsheets/d/1aaHnT-cGMTpkHugr1u47luTtRI2RGf3K/export?format=xlsx';
 
 // Defensive safety net — the Travel tab's "Family Members" cells have had
-// phone numbers manually scrubbed, but this redacts anything that still
+// phone numbers manually scrubbed, but this removes anything that still
 // looks like one (sequences of digits, loosely allowing spaces/dashes,
 // long enough to be a phone number) so a missed one doesn't reach the
-// public site or the AI chatbot.
+// public site or the AI chatbot. Removes the whole number — plus a
+// trailing "(Name)" echo, if present — rather than leaving a visible
+// "[redacted]" marker, since that name is always already listed earlier
+// in the same cell and the marker itself added no useful information.
 function redactPhoneNumbers(value) {
   if (typeof value !== 'string') return value;
-  return value.replace(/(?:\+?\d[\d\s-]{8,}\d)/g, '[redacted]');
+  return value
+    .replace(/\+?\d[\d\s-]{8,}\d\s*(\([^)]*\))?/g, '')
+    .replace(/\n{2,}/g, '\n')
+    .trim();
 }
 
 // Excel stores a time-only cell (e.g. "2:00 PM" with no date entered) as a

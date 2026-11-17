@@ -19,6 +19,11 @@ app.set('trust proxy', 1);
 
 app.use(express.json({ limit: '10kb' }));
 
+// Caps how much prior conversation gets resent each turn — bounds both
+// payload size and per-request token cost, while still giving enough
+// context for a multi-turn clarification (e.g. "what's your name?").
+const MAX_HISTORY_MESSAGES = 12;
+
 app.post('/api/wedding/chat', perIpChatLimiter, dailyBudgetGuard, async (req, res) => {
   const message = typeof req.body?.message === 'string' ? req.body.message.trim() : '';
 
@@ -29,8 +34,23 @@ app.post('/api/wedding/chat', perIpChatLimiter, dailyBudgetGuard, async (req, re
     return res.status(400).json({ error: `Message is too long (max ${MAX_MESSAGE_LENGTH} characters).` });
   }
 
+  // Validated defensively rather than trusted as-is — this is a public
+  // endpoint, so a malformed/oversized history is just dropped down to
+  // whatever part of it is well-formed rather than erroring the request.
+  const rawHistory = Array.isArray(req.body?.history) ? req.body.history : [];
+  const history = rawHistory
+    .filter(
+      (m) =>
+        (m?.role === 'user' || m?.role === 'assistant') &&
+        typeof m.content === 'string' &&
+        m.content.trim() &&
+        m.content.length <= MAX_MESSAGE_LENGTH,
+    )
+    .slice(-MAX_HISTORY_MESSAGES)
+    .map((m) => ({ role: m.role, content: m.content.trim() }));
+
   try {
-    const reply = await askWeddingAssistant(message);
+    const reply = await askWeddingAssistant(message, history);
     res.json({ reply });
   } catch (error) {
     console.error('Wedding assistant error:', error);

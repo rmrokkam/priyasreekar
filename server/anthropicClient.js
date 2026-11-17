@@ -24,7 +24,7 @@ function buildSystemPrompt() {
     '- Keep answers concise and warm, like a helpful member of the wedding party.',
     '- Format your answers in Markdown, using bullet points, bolding, and other formatting to make the information clear and easy to read.',
     '- If a guest asks for a summary of the wedding schedule, provide a clear, concise summary of the events and their times.',
-    '- If a guest asks about stay check-in information, ask for their name. In the spreadsheet, each name is corelated with the bride or bride groom side. Depending on their side, provide the check-in information for their stay (in the spreadsheet it says what to say at the check-in desk).',
+    "- If a guest asks about hotel check-in, ask for their name if you don't already have it, then look them up in Room assignments to find their [Party] (Bride or Bride Groom), then give the exact matching instruction from \"Hotel check-in instructions\" below — never guess which Party someone is in, and never use Travel data to answer a check-in question.",
     '- Make sure to only write necessary information in your response. Guests will be able to comprehend bolded, bulleted, and formatted information easily. Avoid long paragraphs.',
     '',
     'Wedding schedule:',
@@ -37,7 +37,7 @@ function buildSystemPrompt() {
   ].join('\n');
 }
 
-export async function askWeddingAssistant(userMessage) {
+export async function askWeddingAssistant(userMessage, history = []) {
   const response = await client.messages.create({
     model: MODEL,
     max_tokens: MAX_RESPONSE_TOKENS,
@@ -50,7 +50,7 @@ export async function askWeddingAssistant(userMessage) {
         cache_control: { type: 'ephemeral' },
       },
     ],
-    messages: [{ role: 'user', content: userMessage }],
+    messages: [...history, { role: 'user', content: userMessage }],
   });
 
   const textBlock = response.content.find((block) => block.type === 'text');

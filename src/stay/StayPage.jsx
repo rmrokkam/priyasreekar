@@ -2,7 +2,6 @@ import React from 'react';
 import { useLanguage } from '../LanguageContext';
 import { useSheetData } from '../useSheetData';
 import { UI_TEXT, DEFAULT_LANGUAGE, WEDDING_TITLE } from '../wedding/translations';
-import ChatWidget from '../wedding/ChatWidget';
 import '../wedding/WeddingPage.css';
 import '../ReadableCard.css';
 
@@ -14,7 +13,7 @@ function formatDateKey(dateKey) {
 
 export default function StayPage() {
   const { language } = useLanguage();
-  const { rooms, lastSynced } = useSheetData();
+  const { rooms, checkInNotes, lastSynced } = useSheetData();
   const t = (key) => UI_TEXT[language][key] ?? UI_TEXT[DEFAULT_LANGUAGE][key];
 
   return (
@@ -25,6 +24,17 @@ export default function StayPage() {
       </header>
 
       <main className="rw-schedule">
+        {checkInNotes.length ? (
+          <div className="rc-card">
+            <div className="rc-card-title">{t('checkInHeading')}</div>
+            {checkInNotes.map((note, i) => (
+              <div className="rc-field-value rc-checkin-note" key={i}>
+                {note}
+              </div>
+            ))}
+          </div>
+        ) : null}
+
         <h2 className="rc-heading">{t('roomsHeading')}</h2>
 
         <div className="rc-cards">
@@ -39,6 +49,13 @@ export default function StayPage() {
                   {room.roomType ? ` — ${room.roomType}` : ''}
                 </div>
               </div>
+
+              {room.party ? (
+                <div className="rc-field">
+                  <div className="rc-field-label">{t('sideLabel')}</div>
+                  <div className="rc-field-value">{room.party}</div>
+                </div>
+              ) : null}
 
               {room.dates.length ? (
                 <div className="rc-field">
@@ -56,8 +73,6 @@ export default function StayPage() {
           </p>
         ) : null}
       </main>
-
-      <ChatWidget t={t} />
     </div>
   );
 }

@@ -39,7 +39,7 @@ export function buildScheduleContext() {
 // request rather than cached, so a sheet edit reaches the agent on its
 // next poll without needing a server restart.
 export function buildSheetContext() {
-  const { dressCodes, foodArrangements, rooms, travel, lastSynced } = getSheetData();
+  const { dressCodes, foodArrangements, rooms, checkInNotes, travel, lastSynced } = getSheetData();
   const lines = [];
 
   if (dressCodes.length) {
@@ -62,7 +62,18 @@ export function buildSheetContext() {
     lines.push('Room assignments:');
     for (const row of rooms) {
       const dateRange = row.dates.length ? ` (staying: ${row.dates.join(', ')})` : '';
-      lines.push(`  - ${row.hotel}${row.roomType ? ` (${row.roomType})` : ''}: ${row.occupants.join(', ')}${dateRange}`);
+      const party = row.party ? ` [Party: ${row.party}]` : '';
+      lines.push(`  - ${row.hotel}${row.roomType ? ` (${row.roomType})` : ''}: ${row.occupants.join(', ')}${party}${dateRange}`);
+    }
+    lines.push('');
+  }
+
+  if (checkInNotes.length) {
+    lines.push(
+      'Hotel check-in instructions (general, by Party — not tied to any specific room row above): to answer a check-in question, find the guest by name in Room assignments, read their [Party] value, then use the matching instruction below:',
+    );
+    for (const note of checkInNotes) {
+      lines.push(`  - ${note}`);
     }
     lines.push('');
   }

@@ -1,4 +1,6 @@
 import React, { useState, useRef, useEffect, useCallback } from 'react';
+import { useLanguage } from '../LanguageContext';
+import { UI_TEXT, DEFAULT_LANGUAGE } from './translations';
 import './ChatWidget.css';
 
 const DEFAULT_WIDTH = 340;
@@ -11,18 +13,20 @@ const MARGIN = 20;
 const FAB_CLEARANCE = 70; // keeps the default panel from overlapping the FAB button
 const RESIZE_BREAKPOINT = 768; // above this width, resizing is allowed; at/below, move-only
 
-// The assistant naturally writes **bold** markdown; the chat bubbles are
-// plain text, so render just that one construct instead of showing the
-// literal asterisks.
+// The assistant naturally writes **bold** and *italic* markdown; the chat
+// bubbles are plain text, so render just those two constructs instead of
+// showing the literal asterisks.
 function renderFormattedText(text) {
-  const parts = text.split(/(\*\*[^*]+\*\*)/g);
-  return parts.map((part, i) =>
-    part.startsWith('**') && part.endsWith('**') && part.length > 4 ? (
-      <strong key={i}>{part.slice(2, -2)}</strong>
-    ) : (
-      <React.Fragment key={i}>{part}</React.Fragment>
-    ),
-  );
+  const parts = text.split(/(\*\*[^*]+\*\*|\*[^*]+\*)/g);
+  return parts.map((part, i) => {
+    if (part.startsWith('**') && part.endsWith('**') && part.length > 4) {
+      return <strong key={i}>{part.slice(2, -2)}</strong>;
+    }
+    if (part.startsWith('*') && part.endsWith('*') && part.length > 2) {
+      return <em key={i}>{part.slice(1, -1)}</em>;
+    }
+    return <React.Fragment key={i}>{part}</React.Fragment>;
+  });
 }
 
 function clamp(value, min, max) {
@@ -50,7 +54,9 @@ function getDefaultPanel() {
   };
 }
 
-export default function ChatWidget({ t }) {
+export default function ChatWidget() {
+  const { language } = useLanguage();
+  const t = (key) => UI_TEXT[language][key] ?? UI_TEXT[DEFAULT_LANGUAGE][key];
   const [open, setOpen] = useState(false);
   const [messages, setMessages] = useState([]);
   const [input, setInput] = useState('');
@@ -155,6 +161,12 @@ export default function ChatWidget({ t }) {
     const text = input.trim();
     if (!text || sending) return;
 
+    // Captured before appending the new user bubble below — this is
+    // everything said so far in the conversation, so the agent actually
+    // has memory of earlier turns (e.g. "checkin" → "Kiran") instead of
+    // treating every message as a fresh, unrelated request.
+    const history = messages.map((m) => ({ role: m.role, content: m.text }));
+
     setMessages((prev) => [...prev, { role: 'user', text }]);
     setInput('');
     setSending(true);
@@ -163,7 +175,7 @@ export default function ChatWidget({ t }) {
       const res = await fetch('/api/wedding/chat', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ message: text }),
+        body: JSON.stringify({ message: text, history }),
       });
       const data = await res.json();
       const replyText = res.ok ? data.reply : data.error || t('chatError');

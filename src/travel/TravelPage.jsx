@@ -2,7 +2,6 @@ import React from 'react';
 import { useLanguage } from '../LanguageContext';
 import { useSheetData } from '../useSheetData';
 import { UI_TEXT, DEFAULT_LANGUAGE, WEDDING_TITLE } from '../wedding/translations';
-import ChatWidget from '../wedding/ChatWidget';
 import '../wedding/WeddingPage.css';
 import '../ReadableCard.css';
 
@@ -63,8 +62,6 @@ export default function TravelPage() {
           </p>
         ) : null}
       </main>
-
-      <ChatWidget t={t} />
     </div>
   );
 }

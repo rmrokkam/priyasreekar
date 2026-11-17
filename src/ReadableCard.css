@@ -83,6 +83,14 @@
   line-height: 1.4;
 }
 
+.rc-checkin-note {
+  margin-bottom: 0.75rem;
+}
+
+.rc-checkin-note:last-child {
+  margin-bottom: 0;
+}
+
 .rc-field-detail {
   font-size: 1.05rem;
   color: var(--rw-ink);

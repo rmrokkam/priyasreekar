@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 
-const EMPTY = { dressCodeByEventId: {}, foodByEventId: {}, scheduleOverrides: {}, rooms: [], travel: [], lastSynced: null };
+const EMPTY = { dressCodeByEventId: {}, foodByEventId: {}, scheduleOverrides: {}, rooms: [], checkInNotes: [], travel: [], lastSynced: null };
 const REFRESH_MS = 5 * 60 * 1000; // matches the backend's own sheet poll cadence
 
 // Fetches the data synced from the Google Sheet (see server/sheetSync.js).

@@ -131,7 +131,7 @@ function buildScheduleOverrides(eventDetails) {
 // to merge onto the matching event card. See sheetMapping.js for why this
 // is a fixed lookup rather than auto-matched by date.
 export function getEventEnrichment() {
-  const { dressCodes, foodArrangements, rooms, travel, eventDetails, lastSynced } = getSheetData();
+  const { dressCodes, foodArrangements, rooms, checkInNotes, travel, eventDetails, lastSynced } = getSheetData();
 
   const dressCodeByEventId = {};
   for (const [eventId, eventLabel] of Object.entries(DRESS_CODE_EVENT_MAP)) {
@@ -151,5 +151,5 @@ export function getEventEnrichment() {
 
   const scheduleOverrides = buildScheduleOverrides(eventDetails);
 
-  return { dressCodeByEventId, foodByEventId, scheduleOverrides, rooms, travel, lastSynced };
+  return { dressCodeByEventId, foodByEventId, scheduleOverrides, rooms, checkInNotes, travel, lastSynced };
 }

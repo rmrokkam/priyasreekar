@@ -38,6 +38,13 @@ function isPlaceholderDash(text) {
   return text === '—' || text === '–' || text === '-';
 }
 
+// The sheet's own phrasing ("...for Check in at Hotel") reads like a cross-
+// reference rather than an instruction — reword it to tell the guest where
+// to actually go.
+function clarifyCheckInNote(text) {
+  return text.replace(/\s*for\s+check[\s-]?in\s+at\s+hotel\.?$/i, ' at the check-in counter at the hotel.');
+}
+
 function cellText(cell) {
   const value = cell?.value;
   if (value == null) return null;
@@ -96,33 +103,44 @@ function parseFoodArrangements(workbook) {
   return rows;
 }
 
+// Columns: Hotel(1) Room(2) Party(3) Name(4) [name](5) [name](6)
+// date-columns(7-12) blank(13) Check In(14). The "Check In" text isn't
+// filled in on every row — it's really a per-Party note (e.g. "Bride
+// Party refer to 'Rokkam Party Bride'") stated once wherever it happens to
+// be, so it's collected separately as general instructions rather than
+// attached to the one row it's physically sitting in.
 function parseRooms(workbook) {
   const ws = workbook.getWorksheet('Rooms');
-  if (!ws) return [];
+  if (!ws) return { rows: [], checkInNotes: [] };
   let dateColumns = []; // [{ col, dateKey }]
   const rows = [];
+  const checkInNotes = [];
   ws.eachRow((row, rowNumber) => {
     if (rowNumber === 1) {
-      dateColumns = [6, 7, 8, 9, 10, 11]
+      dateColumns = [7, 8, 9, 10, 11, 12]
         .map((col) => ({ col, dateKey: toDateKey(row.getCell(col).value) }))
         .filter((d) => d.dateKey);
       return;
     }
     const hotel = cellText(row.getCell(1));
     if (!hotel) return;
-    const occupants = [3, 4, 5].map((col) => cellText(row.getCell(col))).filter(Boolean);
+    const occupants = [4, 5, 6].map((col) => cellText(row.getCell(col))).filter(Boolean);
     if (occupants.length === 0) return;
     const dates = dateColumns
       .filter(({ col }) => cellText(row.getCell(col)))
       .map(({ dateKey }) => dateKey);
+    const checkIn = cellText(row.getCell(14));
+    const clarifiedCheckIn = checkIn ? clarifyCheckInNote(checkIn) : checkIn;
+    if (clarifiedCheckIn && !checkInNotes.includes(clarifiedCheckIn)) checkInNotes.push(clarifiedCheckIn);
     rows.push({
       hotel,
       roomType: cellText(row.getCell(2)),
+      party: cellText(row.getCell(3)),
       occupants,
       dates,
     });
   });
-  return rows;
+  return { rows, checkInNotes };
 }
 
 function parseTravel(workbook) {
@@ -169,7 +187,7 @@ function parseEventDetails(workbook) {
   return rows;
 }
 
-let cached = { dressCodes: [], foodArrangements: [], rooms: [], travel: [], eventDetails: [], lastSynced: null };
+let cached = { dressCodes: [], foodArrangements: [], rooms: [], checkInNotes: [], travel: [], eventDetails: [], lastSynced: null };
 
 export function getSheetData() {
   return cached;
@@ -184,10 +202,13 @@ export async function syncSheetData() {
   const workbook = new ExcelJS.Workbook();
   await workbook.xlsx.load(buffer);
 
+  const { rows: rooms, checkInNotes } = parseRooms(workbook);
+
   cached = {
     dressCodes: parseDressCodes(workbook),
     foodArrangements: parseFoodArrangements(workbook),
-    rooms: parseRooms(workbook),
+    rooms,
+    checkInNotes,
     travel: parseTravel(workbook),
     eventDetails: parseEventDetails(workbook),
     lastSynced: new Date().toISOString(),

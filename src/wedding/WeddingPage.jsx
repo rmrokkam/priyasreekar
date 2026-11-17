@@ -4,7 +4,6 @@ import { buildEventIcs, buildFullScheduleIcs, downloadIcs } from './ics';
 import { DEFAULT_LANGUAGE, UI_TEXT, DAY_LABELS, EVENT_TITLES, WEDDING_TITLE } from './translations';
 import { useLanguage } from '../LanguageContext';
 import { useSheetData } from '../useSheetData';
-import ChatWidget from './ChatWidget';
 import '../ReadableCard.css';
 import './WeddingPage.css';
 
@@ -182,8 +181,6 @@ export default function WeddingPage() {
           </div>
         </div>
       ) : null}
-
-      <ChatWidget t={t} />
     </div>
   );
 }

@@ -54,6 +54,8 @@ export const UI_TEXT = {
     roomLabel: 'Room',
     timeLabel: 'Time',
     venueLabel: 'Venue',
+    sideLabel: 'Side',
+    checkInHeading: 'Hotel Check-In',
   },
   te: {
     eyebrow: 'మీకు ఆహ్వానం',
@@ -88,6 +90,8 @@ export const UI_TEXT = {
     roomLabel: 'గది',
     timeLabel: 'సమయం',
     venueLabel: 'వేదిక',
+    sideLabel: 'పక్షం',
+    checkInHeading: 'హోటల్ చెక్-ఇన్',
   },
   hi: {
     eyebrow: 'आपको आमंत्रित किया गया है',
@@ -122,6 +126,8 @@ export const UI_TEXT = {
     roomLabel: 'कमरा',
     timeLabel: 'समय',
     venueLabel: 'स्थान',
+    sideLabel: 'पक्ष',
+    checkInHeading: 'होटल चेक-इन',
   },
 };
 

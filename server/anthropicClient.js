@@ -3,7 +3,7 @@ import { buildScheduleContext, buildSheetContext, PENDING_INFO } from './wedding
 
 const client = new Anthropic();
 
-const MODEL = 'claude-sonnet-5';
+const MODEL = 'claude-haiku-4-5-20251001';
 const MAX_RESPONSE_TOKENS = 1024;
 
 // Rebuilt per request (not cached at module load) — the sheet-sourced
@@ -41,8 +41,6 @@ export async function askWeddingAssistant(userMessage, history = []) {
   const response = await client.messages.create({
     model: MODEL,
     max_tokens: MAX_RESPONSE_TOKENS,
-    thinking: { type: 'disabled' },
-    output_config: { effort: 'low' },
     system: [
       {
         type: 'text',

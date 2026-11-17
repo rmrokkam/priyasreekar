@@ -102,6 +102,10 @@ function buildScheduleOverrides(eventDetails) {
         end: addHours(parsed.clockTime.start24, 1),
         ...addressPatch,
       };
+    } else if (config.displayKind === 'address-only') {
+      if (Object.keys(addressPatch).length) {
+        overrides[eventId] = addressPatch;
+      }
     } else if (config.displayKind === 'verbatim') {
       if (parsed.clockTime) {
         overrides[eventId] = {
@@ -127,11 +131,46 @@ function buildScheduleOverrides(eventDetails) {
   return overrides;
 }
 
+// The fixed-mapping design (see sheetMapping.js) is deliberately safe
+// rather than clever: a new sheet row that doesn't match any known label
+// is silently ignored instead of risking attachment to the wrong event.
+// That's the right default, but "silently" is the problem — a guest-facing
+// detail (an address, a dress code) can go missing for days before anyone
+// notices. This flags any such row the moment a sync picks it up, so it
+// surfaces immediately instead of waiting for someone to spot a missing
+// "Get Directions" button.
+function findUnmappedRows(eventDetails, dressCodes) {
+  const warnings = [];
+
+  const mappedEventDetailLabels = new Set();
+  for (const cfg of Object.values(EVENT_DETAILS_MAP)) {
+    if (cfg.label) mappedEventDetailLabels.add(cfg.label);
+    if (cfg.startLabel) mappedEventDetailLabels.add(cfg.startLabel);
+    if (cfg.endLabel) mappedEventDetailLabels.add(cfg.endLabel);
+  }
+  for (const row of eventDetails) {
+    if (row.label && row.label !== 'Event / Task' && !mappedEventDetailLabels.has(row.label)) {
+      warnings.push(`"Event Details" row "${row.label}" has no entry in EVENT_DETAILS_MAP (server/sheetMapping.js) — its time/address will not reach the website or AI assistant.`);
+    }
+  }
+
+  const mappedDressCodeLabels = new Set(Object.values(DRESS_CODE_EVENT_MAP));
+  for (const row of dressCodes) {
+    if (row.event && !mappedDressCodeLabels.has(row.event)) {
+      warnings.push(`"Dress Codes" row "${row.event}" has no entry in DRESS_CODE_EVENT_MAP (server/sheetMapping.js) — its dress code will not reach the website or AI assistant.`);
+    }
+  }
+
+  return warnings;
+}
+
 // Attaches sheet rows onto our fixed schedule event ids, for the frontend
 // to merge onto the matching event card. See sheetMapping.js for why this
 // is a fixed lookup rather than auto-matched by date.
 export function getEventEnrichment() {
   const { dressCodes, foodArrangements, rooms, checkInNotes, travel, eventDetails, weddingDayPlan, lastSynced } = getSheetData();
+
+  const warnings = findUnmappedRows(eventDetails, dressCodes);
 
   const dressCodeByEventId = {};
   for (const [eventId, eventLabel] of Object.entries(DRESS_CODE_EVENT_MAP)) {
@@ -151,5 +190,5 @@ export function getEventEnrichment() {
 
   const scheduleOverrides = buildScheduleOverrides(eventDetails);
 
-  return { dressCodeByEventId, foodByEventId, scheduleOverrides, rooms, checkInNotes, travel, weddingDayPlan, lastSynced };
+  return { dressCodeByEventId, foodByEventId, scheduleOverrides, rooms, checkInNotes, travel, weddingDayPlan, warnings, lastSynced };
 }

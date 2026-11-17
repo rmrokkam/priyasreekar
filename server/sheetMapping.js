@@ -44,6 +44,10 @@ export const FOOD_EVENT_MAP = {
 //   - 'verbatim': shows the sheet's raw text if it isn't a parseable clock
 //     time (e.g. "Before Noon") — same fallback as the static data already
 //     used for these
+//   - 'address-only': the sheet's own date/time text is too vague to show
+//     (e.g. "Nov 22 Evening" for an event that's already pinned to an exact
+//     time elsewhere) — only pulls the address through, never touches
+//     displayTime
 export const EVENT_DETAILS_MAP = {
   'thu-airport-pickups': { label: 'Airport Pickups', displayKind: 'verbatim' },
   'thu-sangeet': { label: 'Be at the Hall', displayKind: 'range-fixed-end', fixedEndDisplay: '12:00 AM', fixedEnd24: '00:00' },
@@ -62,4 +66,6 @@ export const EVENT_DETAILS_MAP = {
   'sun-groom-party-coordination': { label: 'Groom Party Coordination', displayKind: 'verbatim' },
   'sun-bring-groom-party': { label: 'Bring Groom Party to Vididhi Illu', displayKind: 'exact' },
   'sun-groom-party-lunch': { label: 'Arrange Groom Party Lunch', displayKind: 'verbatim' },
+  'sun-wedding-event': { label: 'Marriage', displayKind: 'address-only' },
+  'sun-muhurtham': { label: 'Marriage', displayKind: 'address-only' },
 };

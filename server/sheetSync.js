@@ -169,6 +169,87 @@ function parseTravel(workbook) {
   return rows;
 }
 
+const MONTH_NAME_RE =
+  /^(January|February|March|April|May|June|July|August|September|October|November|December)\b/i;
+
+// The "Wedding Day Plan" tab isn't a clean grid like the other tabs — it's
+// a free-form, hand-authored run-of-show: a day divider, then a mix of
+// sub-section labels/notes (a lone line in column A) and small tables (a
+// "Time/Event/Details" or "Person/Responsibility" header row followed by
+// data rows), repeated for each day. Rather than guess at a fixed layout
+// (which broke badly for the Rooms tab when a column got inserted), this
+// walks the rows and classifies each one by shape, so it stays correct
+// even as rows are added/removed on either side of it.
+function parseWeddingDayPlan(workbook) {
+  const ws = workbook.getWorksheet('Wedding Day Plan');
+  if (!ws) return [];
+
+  const days = [];
+  let currentDay = null;
+  let tableMode = null; // null | 'time' | 'person'
+
+  const startDay = (heading) => {
+    currentDay = { heading, blocks: [] };
+    days.push(currentDay);
+    tableMode = null;
+  };
+
+  ws.eachRow((row) => {
+    const c1 = cellText(row.getCell(1));
+    const c2 = cellText(row.getCell(2));
+    const c3 = cellText(row.getCell(3));
+    if (!c1 && !c2 && !c3) return; // blank separator row
+
+    // A lone cell that's either a real date or reads like "November 21
+    // (Saturday)" marks the start of a new day.
+    if (c1 && !c2 && !c3) {
+      const rawValue = row.getCell(1).value;
+      const isFullDate = rawValue instanceof Date && rawValue.getUTCFullYear() >= 1900;
+      if (isFullDate) {
+        // Match the sheet's own "Month Day (Weekday)" style rather than
+        // cellText's plain "Mon D, YYYY" (which drops the weekday).
+        const weekday = rawValue.toLocaleDateString('en-US', { weekday: 'long', timeZone: 'UTC' });
+        startDay(`${c1} (${weekday})`);
+        return;
+      }
+      if (MONTH_NAME_RE.test(c1)) {
+        startDay(c1);
+        return;
+      }
+    }
+
+    if (!currentDay) startDay('Wedding Day');
+
+    // Table header rows switch what kind of data rows follow.
+    if (c1 === 'Time' && c2) {
+      tableMode = 'time';
+      return;
+    }
+    if (c1 === 'Person' && c2) {
+      tableMode = 'person';
+      return;
+    }
+
+    // A lone line that isn't a day marker or table header is a sub-section
+    // label or standalone note — render in sequence, same as the sheet.
+    if (c1 && !c2 && !c3) {
+      tableMode = null;
+      currentDay.blocks.push({ type: 'note', text: c1 });
+      return;
+    }
+
+    if (tableMode === 'time' && c1 && c2) {
+      currentDay.blocks.push({ type: 'event', time: c1, event: c2, details: c3 });
+      return;
+    }
+    if (tableMode === 'person' && c1 && c2) {
+      currentDay.blocks.push({ type: 'person', person: c1, responsibility: c2 });
+    }
+  });
+
+  return days;
+}
+
 function parseEventDetails(workbook) {
   const ws = workbook.getWorksheet('Event Details');
   if (!ws) return [];
@@ -187,7 +268,16 @@ function parseEventDetails(workbook) {
   return rows;
 }
 
-let cached = { dressCodes: [], foodArrangements: [], rooms: [], checkInNotes: [], travel: [], eventDetails: [], lastSynced: null };
+let cached = {
+  dressCodes: [],
+  foodArrangements: [],
+  rooms: [],
+  checkInNotes: [],
+  travel: [],
+  eventDetails: [],
+  weddingDayPlan: [],
+  lastSynced: null,
+};
 
 export function getSheetData() {
   return cached;
@@ -211,6 +301,7 @@ export async function syncSheetData() {
     checkInNotes,
     travel: parseTravel(workbook),
     eventDetails: parseEventDetails(workbook),
+    weddingDayPlan: parseWeddingDayPlan(workbook),
     lastSynced: new Date().toISOString(),
   };
   return cached;

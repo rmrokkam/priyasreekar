@@ -56,6 +56,9 @@ export const UI_TEXT = {
     venueLabel: 'Venue',
     sideLabel: 'Side',
     checkInHeading: 'Hotel Check-In',
+    navDayPlan: 'Wedding Day Plan',
+    dayPlanHeading: 'Wedding Day Plan',
+    responsibilityLabel: 'Responsibility',
   },
   te: {
     eyebrow: 'మీకు ఆహ్వానం',
@@ -92,6 +95,9 @@ export const UI_TEXT = {
     venueLabel: 'వేదిక',
     sideLabel: 'పక్షం',
     checkInHeading: 'హోటల్ చెక్-ఇన్',
+    navDayPlan: 'వివాహ దినం ప్రణాళిక',
+    dayPlanHeading: 'వివాహ దినం ప్రణాళిక',
+    responsibilityLabel: 'బాధ్యత',
   },
   hi: {
     eyebrow: 'आपको आमंत्रित किया गया है',
@@ -128,6 +134,9 @@ export const UI_TEXT = {
     venueLabel: 'स्थान',
     sideLabel: 'पक्ष',
     checkInHeading: 'होटल चेक-इन',
+    navDayPlan: 'शादी के दिन की योजना',
+    dayPlanHeading: 'शादी के दिन की योजना',
+    responsibilityLabel: 'ज़िम्मेदारी',
   },
 };
 

@@ -1,0 +1,60 @@
+/* Wedding Day Plan page — renders the sheet's free-form run-of-show as a
+   sequence of notes/sub-headings and time/event rows, in the same order
+   they appear in the sheet, within one card per day. */
+
+.dp-note {
+  font-size: 1.1rem;
+  font-weight: bold;
+  color: var(--rw-maroon);
+  margin: 1.25rem 0 0.6rem;
+}
+
+.dp-note:first-child {
+  margin-top: 0;
+}
+
+.dp-row {
+  display: flex;
+  gap: 1rem;
+  padding: 0.6rem 0;
+  border-bottom: 1px solid var(--rw-cream-dark);
+}
+
+.dp-row:last-child {
+  border-bottom: none;
+}
+
+.dp-row-time {
+  flex: 0 0 auto;
+  min-width: 6.5rem;
+  font-size: 0.95rem;
+  font-weight: bold;
+  color: var(--rw-gold);
+}
+
+.dp-row-main {
+  flex: 1 1 auto;
+}
+
+.dp-row-title {
+  font-size: 1.1rem;
+  color: var(--rw-ink);
+}
+
+.dp-row-details {
+  font-size: 0.95rem;
+  color: var(--rw-ink);
+  opacity: 0.75;
+  margin-top: 0.15rem;
+}
+
+@media (max-width: 560px) {
+  .dp-row {
+    flex-direction: column;
+    gap: 0.2rem;
+  }
+
+  .dp-row-time {
+    min-width: 0;
+  }
+}

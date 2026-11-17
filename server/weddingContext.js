@@ -39,7 +39,7 @@ export function buildScheduleContext() {
 // request rather than cached, so a sheet edit reaches the agent on its
 // next poll without needing a server restart.
 export function buildSheetContext() {
-  const { dressCodes, foodArrangements, rooms, checkInNotes, travel, lastSynced } = getSheetData();
+  const { dressCodes, foodArrangements, rooms, checkInNotes, travel, weddingDayPlan, lastSynced } = getSheetData();
   const lines = [];
 
   if (dressCodes.length) {
@@ -85,6 +85,21 @@ export function buildSheetContext() {
       const departure = row.departureDate ? `Departs ${row.departureDate}${row.departureDetails ? ` (${row.departureDetails})` : ''}` : null;
       const who = row.familyMembers || row.departureFamilyMember || 'Unspecified guest(s)';
       lines.push(`  - ${who}: ${[arrival, departure].filter(Boolean).join('; ') || 'details pending'}${row.pickUp ? `; pickup: ${row.pickUp}` : ''}${row.notes ? `; note: ${row.notes}` : ''}`);
+    }
+    lines.push('');
+  }
+
+  if (weddingDayPlan.length) {
+    lines.push(
+      'Wedding day run-of-show (the detailed, behind-the-scenes plan for the wedding ceremonies — use this for specific ritual timings/order or who is responsible for what; it is more detailed than the Wedding schedule above):',
+    );
+    for (const day of weddingDayPlan) {
+      lines.push(`  ${day.heading}:`);
+      for (const block of day.blocks) {
+        if (block.type === 'note') lines.push(`    - ${block.text}`);
+        else if (block.type === 'event') lines.push(`    - ${block.time}: ${block.event}${block.details ? ` (${block.details})` : ''}`);
+        else if (block.type === 'person') lines.push(`    - ${block.person}: ${block.responsibility}`);
+      }
     }
     lines.push('');
   }

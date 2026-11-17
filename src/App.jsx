@@ -5,6 +5,7 @@ import TopBar from './TopBar';
 import WeddingPage from './wedding/WeddingPage';
 import StayPage from './stay/StayPage';
 import TravelPage from './travel/TravelPage';
+import WeddingDayPlanPage from './wedding/WeddingDayPlanPage';
 import ChatWidget from './wedding/ChatWidget';
 
 export default function App() {
@@ -16,6 +17,7 @@ export default function App() {
           <Route path="/" element={<WeddingPage />} />
           <Route path="/stay" element={<StayPage />} />
           <Route path="/travel" element={<TravelPage />} />
+          <Route path="/day-plan" element={<WeddingDayPlanPage />} />
         </Routes>
         {/* Rendered once here (not inside each page) so it never unmounts on
             navigation — the conversation, panel position/size, and open/

@@ -13,11 +13,14 @@ const MARGIN = 20;
 const FAB_CLEARANCE = 70; // keeps the default panel from overlapping the FAB button
 const RESIZE_BREAKPOINT = 768; // above this width, resizing is allowed; at/below, move-only
 
-// The assistant naturally writes **bold** and *italic* markdown; the chat
-// bubbles are plain text, so render just those two constructs instead of
-// showing the literal asterisks.
+// The assistant naturally writes **bold**, *italic*, and occasionally
+// "# Heading" markdown; the chat bubbles are plain text, so render just
+// those constructs instead of showing the literal asterisks/hashes.
+// Headings are folded into bold (there's no bigger-text style in a chat
+// bubble anyway) before the bold/italic split below runs.
 function renderFormattedText(text) {
-  const parts = text.split(/(\*\*[^*]+\*\*|\*[^*]+\*)/g);
+  const withoutHeadingMarkers = text.replace(/^#{1,6}\s+(.*)$/gm, '**$1**');
+  const parts = withoutHeadingMarkers.split(/(\*\*[^*]+\*\*|\*[^*]+\*)/g);
   return parts.map((part, i) => {
     if (part.startsWith('**') && part.endsWith('**') && part.length > 4) {
       return <strong key={i}>{part.slice(2, -2)}</strong>;

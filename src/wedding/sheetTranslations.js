@@ -12,34 +12,80 @@ export const VENUE_TRANSLATIONS = {
   'Meher Home': { te: 'మెహర్ ఇల్లు', hi: 'मेहर का घर' },
   'Madhuram (Goutham Sridevi Residence)': { te: 'మధురం (గౌతమ్ శ్రీదేవి నివాసం)', hi: 'मधुरम (गौतम श्रीदेवी निवास)' },
   'Vinukonda / Vididhi Illu': { te: 'వినుకొండ / విదిధి ఇల్లు', hi: 'विनुकोंडा / विदिधि घर' },
+  'Vinukonda / Hotel Avenue': { te: 'వినుకొండ / Hotel Avenue', hi: 'विनुकोंडा / Hotel Avenue' },
   'Vididhi Illu': { te: 'విదిధి ఇల్లు', hi: 'विदिधि घर' },
+  'Durga Gudi Temple': { te: 'దుర్గా గుడి', hi: 'दुर्गा गुड़ी मंदिर' },
+  Home: { te: 'ఇల్లు', hi: 'घर' },
+  // "Hotel Ilapuram" stays in English (confirmed) — only the "Home" half
+  // of this composite venue translates.
+  'Home / Hotel Ilapuram': { te: 'ఇల్లు / Hotel Ilapuram', hi: 'घर / Hotel Ilapuram' },
+  // Exact wording the sheet itself uses for this venue ("Ilapuram", not
+  // "Hotel Ilapuram") — kept separate since lookups are exact-string.
+  'Home / Ilapuram': { te: 'ఇల్లు / Ilapuram', hi: 'घर / Ilapuram' },
+  'Vijayawada Intl. Airport': { te: 'విజయవాడ అంతర్జాతీయ విమానాశ్రయం', hi: 'विजयवाड़ा अंतरराष्ट्रीय हवाई अड्डा' },
+  'Goutham Sridevi': { te: 'గౌతమ్ శ్రీదేవి', hi: 'गौतम श्रीदेवी' },
 };
 
-// Static Schedule-page event notes (weddingData.js).
+// Event notes now sync live from the sheet's "General Notes" column for
+// every mapped event (see server/sheetEnrichment.js) — keyed to the
+// sheet's current exact wording, which is why these read slightly
+// differently than a hand-written sentence would (no "Name — ..." prefix,
+// since "Owner of Task" is now its own column the site doesn't surface).
 export const NOTE_TRANSLATIONS = {
-  'Everyone required should be at the hall by 7:30 PM.': {
-    te: 'హాజరు కావాల్సిన వారందరూ సాయంత్రం 7:30 గంటలకు హాల్‌లో ఉండాలి.',
-    hi: 'सभी आवश्यक लोग शाम 7:30 बजे तक हॉल में मौजूद रहें।',
+  'Coordinate arrival times, vehicles, and pickups': {
+    te: 'రాక సమయాలు, వాహనాలు మరియు పికప్‌లను సమన్వయం చేయండి',
+    hi: 'आगमन समय, वाहन और पिकअप का समन्वय करें',
   },
-  'Prasanna and Rajani to participate; Rajani will coordinate with Poojari Garu.': {
-    te: 'ప్రసన్న మరియు రజని పాల్గొంటారు; రజని పూజారి గారితో సమన్వయం చేస్తారు.',
-    hi: 'प्रसन्न और रजनी भाग लेंगे; रजनी पुजारी जी से समन्वय करेंगी।',
+  'Everyone required should be at the hall by 7:30 PM': {
+    te: 'హాజరు కావాల్సిన వారందరూ సాయంత్రం 7:30 గంటలకు హాల్‌లో ఉండాలి',
+    hi: 'सभी आवश्यक लोग शाम 7:30 बजे तक हॉल में मौजूद रहें',
   },
-  'Praveen & Mani — car required; vehicle arrangement owner TBD.': {
-    te: 'ప్రవీణ్ & మణి — కారు అవసరం; వాహన ఏర్పాటు బాధ్యత ఇంకా నిర్ణయించలేదు.',
-    hi: 'प्रवीण और मणि — कार आवश्यक; वाहन व्यवस्था की जिम्मेदारी अभी तय नहीं हुई।',
+  'Confirm timing and preparations': {
+    te: 'సమయం మరియు సన్నాహాలను నిర్ధారించండి',
+    hi: 'समय और तैयारियों की पुष्टि करें',
   },
-  "Rajani to check details with Groom's Father and obtain groom party information.": {
-    te: 'రజని వరుడి తండ్రితో వివరాలు తెలుసుకుని వరుడి పార్టీ సమాచారం పొందాలి.',
-    hi: 'रजनी वर के पिता से विवरण जानकर वर पक्ष की जानकारी प्राप्त करेंगी।',
+  // The sheet's own text has a typo ("gong" for "going") — left as-is per
+  // "the sheet is the source of truth," but translated to the intended
+  // meaning rather than propagating the typo into Telugu/Hindi.
+  'Cars will be arranged for those gong to Durga gudi': {
+    te: 'దుర్గా గుడికి వెళ్లేవారి కోసం కార్లు ఏర్పాటు చేయబడతాయి',
+    hi: 'दुर्गा गुड़ी जाने वालों के लिए कारों की व्यवस्था की जाएगी',
   },
-  'Praveen & Mani — bringing groom party from Vinukonda, aiming for noon arrival.': {
-    te: 'ప్రవీణ్ & మణి — వినుకొండ నుండి వరుడి పార్టీని తీసుకురావడం, మధ్యాహ్నానికి చేరుకునేలా లక్ష్యం.',
-    hi: 'प्रवीण और मणि — विनुकोंडा से वर पक्ष को लाना, दोपहर तक पहुँचने का लक्ष्य।',
+  'Priya should be ready by 8:15 AM': {
+    te: 'ప్రియ ఉదయం 8:15 గంటలకు సిద్ధంగా ఉండాలి',
+    hi: 'प्रिया को सुबह 8:15 बजे तक तैयार रहना चाहिए',
   },
-  'Siddhu — coordinating lunch arrangements for the groom party.': {
-    te: 'సిద్ధు — వరుడి పార్టీ కోసం భోజన ఏర్పాట్లను సమన్వయం చేస్తారు.',
-    hi: 'सिद्धू — वर पक्ष के लिए भोजन व्यवस्था का समन्वय करेंगे।',
+  'Ceremony starts at 11 AM': {
+    te: 'కార్యక్రమం ఉదయం 11 గంటలకు ప్రారంభమవుతుంది',
+    hi: 'समारोह सुबह 11 बजे शुरू होगा',
+  },
+  'Lunch following Pelli Koothuru': {
+    te: 'పెళ్లికూతురు కార్యక్రమం తర్వాత భోజనం',
+    hi: 'पेल्लिकूतुरु के बाद दोपहर का भोजन',
+  },
+  'Mehendi begins at 3 PM; no fixed end time': {
+    te: 'మెహందీ మధ్యాహ్నం 3 గంటలకు ప్రారంభమవుతుంది; నిర్ణీత ముగింపు సమయం లేదు',
+    hi: 'मेहंदी दोपहर 3 बजे शुरू होगी; समाप्ति का कोई निश्चित समय नहीं',
+  },
+  'Prasanna and Rajani to participate. Rajani will coordinate with Poojari Garu': {
+    te: 'ప్రసన్న మరియు రజని పాల్గొంటారు. రజని పూజారి గారితో సమన్వయం చేస్తారు',
+    hi: 'प्रसन्न और रजनी भाग लेंगे। रजनी पुजारी जी से समन्वय करेंगी',
+  },
+  'Car required; vehicle arrangement owner TBD': {
+    te: 'కారు అవసరం; వాహన ఏర్పాటు బాధ్యత ఇంకా నిర్ణయించలేదు',
+    hi: 'कार आवश्यक; वाहन व्यवस्था की जिम्मेदारी अभी तय नहीं हुई',
+  },
+  "Check details with Groom's Father. Rajani to obtain groom party information": {
+    te: 'వరుడి తండ్రితో వివరాలు తెలుసుకోండి. రజని వరుడి పార్టీ సమాచారం పొందుతారు',
+    hi: 'वर के पिता से विवरण जानें। रजनी वर पक्ष की जानकारी प्राप्त करेंगी',
+  },
+  'Bring groom party from Vinukonda, aiming for noon arrival': {
+    te: 'వినుకొండ నుండి వరుడి పార్టీని తీసుకురావడం, మధ్యాహ్నానికి చేరుకునేలా లక్ష్యం',
+    hi: 'विनुकोंडा से वर पक्ष को लाना, दोपहर तक पहुँचने का लक्ष्य',
+  },
+  'Coordinate lunch arrangements for groom party': {
+    te: 'వరుడి పార్టీ కోసం భోజన ఏర్పాట్లను సమన్వయం చేయండి',
+    hi: 'वर पक्ष के लिए भोजन व्यवस्था का समन्वय करें',
   },
 };
 

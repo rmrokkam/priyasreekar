@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { WEDDING, SCHEDULE } from './weddingData';
+import { buildMergedSchedule } from './scheduleMerge';
 import { buildEventIcs, buildFullScheduleIcs, downloadIcs } from './ics';
 import { DEFAULT_LANGUAGE, UI_TEXT, DAY_LABELS, EVENT_TITLES, WEDDING_TITLE, DISPLAY_TIME_TRANSLATIONS } from './translations';
 import { translateVenue, translateNote } from './sheetTranslations';
@@ -27,7 +28,7 @@ function formatDressCode(code, t) {
 
 export default function WeddingPage() {
   const { language } = useLanguage();
-  const { dressCodeByEventId, foodByEventId, scheduleOverrides } = useSheetData();
+  const { dressCodeByEventId, foodByEventId, scheduleOverrides, autoEvents } = useSheetData();
   const [dressCodeModal, setDressCodeModal] = useState(null);
 
   const t = (key) => UI_TEXT[language][key] ?? UI_TEXT[DEFAULT_LANGUAGE][key];
@@ -38,17 +39,18 @@ export default function WeddingPage() {
   // through unchanged.
   const translateDisplayTime = (text) => DISPLAY_TIME_TRANSLATIONS[text]?.[language] ?? text;
 
-  // Merges live-synced time/address updates (from the "Event Details" tab)
-  // onto the static schedule, so the page, the .ics export, and the AI
-  // chatbot all reflect the same current values.
-  const schedule = SCHEDULE.map((day) => ({
-    ...day,
-    events: day.events.map((event) => ({ ...event, ...(scheduleOverrides[event.id] || {}) })),
-  }));
+  // Merges live-synced time/address updates AND auto-generated events (new
+  // Event Details rows with no EVENT_DETAILS_MAP entry yet) onto the
+  // static schedule — shared with the AI's context builder so both always
+  // show the same thing. See scheduleMerge.js.
+  const schedule = buildMergedSchedule(SCHEDULE, scheduleOverrides, autoEvents);
 
   const formatEventTime = (event) => {
     if (event.timeKind === 'range') {
-      return `${event.displayStart} – ${event.displayEnd}`;
+      // The end of a range can depend entirely on a second sheet row (e.g.
+      // Haldi's "Haldi Completion") — show just the start if that row's
+      // time isn't available yet, rather than a literal "– null".
+      return event.displayEnd ? `${event.displayStart} – ${event.displayEnd}` : event.displayStart;
     }
     if (event.timeKind === 'onwards') {
       return `${translateDisplayTime(event.displayTime)} ${t('onwards')}`;
@@ -111,10 +113,12 @@ export default function WeddingPage() {
                       ) : null}
                     </div>
 
-                    <div className="rc-field">
-                      <div className="rc-field-label">{t('venueLabel')}</div>
-                      <div className="rc-field-value">{translateVenue(event.venue, language)}</div>
-                    </div>
+                    {event.venue ? (
+                      <div className="rc-field">
+                        <div className="rc-field-label">{t('venueLabel')}</div>
+                        <div className="rc-field-value">{translateVenue(event.venue, language)}</div>
+                      </div>
+                    ) : null}
 
                     {food ? (
                       <div className="rc-field">

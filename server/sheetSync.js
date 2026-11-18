@@ -84,31 +84,57 @@ function parseDressCodes(workbook) {
   return rows;
 }
 
+const MONTH_ABBR_INDEX = { jan: 0, feb: 1, mar: 2, apr: 3, may: 4, jun: 5, jul: 6, aug: 7, sep: 8, oct: 9, nov: 10, dec: 11 };
+
+// Parses a short date like "Thu, Nov 19" (as used in both Food Arrangements
+// and Event Details now) into a 'YYYY-MM-DD' key, for matching against
+// FOOD_EVENT_MAP's fixed {date, meal} entries.
+function parseShortDateToKey(text) {
+  if (!text) return null;
+  const match = text.match(/([A-Za-z]{3})[a-z]*\s+(\d{1,2})/);
+  if (!match) return null;
+  const monthIndex = MONTH_ABBR_INDEX[match[1].toLowerCase()];
+  if (monthIndex == null) return null;
+  return `2026-${String(monthIndex + 1).padStart(2, '0')}-${String(parseInt(match[2], 10)).padStart(2, '0')}`;
+}
+
+// Columns: Date(1) Breakfast Venue(2) Breakfast Ordered From(3)
+// Lunch Venue(4) Lunch Ordered From(5) Dinner Venue(6) Dinner Ordered
+// From(7). Only the Venue columns feed the site/AI — "Ordered From" (which
+// caterer/vendor) is internal coordination detail, not something a guest
+// needs to know. Header row position located by content rather than a
+// fixed row number, same reasoning as Event Details below.
 function parseFoodArrangements(workbook) {
   const ws = workbook.getWorksheet('Food Arrangements');
   if (!ws) return [];
   const rows = [];
-  ws.eachRow((row, rowNumber) => {
-    if (rowNumber === 1) return; // header
-    const dateValue = row.getCell(2).value;
-    const dateKey = toDateKey(dateValue);
+  let headerSeen = false;
+  ws.eachRow((row) => {
+    const c1 = cellText(row.getCell(1));
+    if (!headerSeen) {
+      if (c1 === 'Date') headerSeen = true;
+      return;
+    }
+    const dateKey = parseShortDateToKey(c1);
     if (!dateKey) return;
     rows.push({
       date: dateKey,
-      breakfast: cellText(row.getCell(3)),
+      breakfast: cellText(row.getCell(2)),
       lunch: cellText(row.getCell(4)),
-      dinner: cellText(row.getCell(5)),
+      dinner: cellText(row.getCell(6)),
     });
   });
   return rows;
 }
 
 // Columns: Hotel(1) Room(2) Party(3) Name(4) [name](5) [name](6)
-// date-columns(7-12) blank(13) Check In(14). The "Check In" text isn't
-// filled in on every row — it's really a per-Party note (e.g. "Bride
+// date-columns(7-11) Room No(12) blank(13) Check In(14). The "Check In" text
+// isn't filled in on every row — it's really a per-Party note (e.g. "Bride
 // Party refer to 'Rokkam Party Bride'") stated once wherever it happens to
 // be, so it's collected separately as general instructions rather than
-// attached to the one row it's physically sitting in.
+// attached to the one row it's physically sitting in. Column 12 ("Room No")
+// falls out of the date-column scan below automatically, since its header
+// text isn't a Date value.
 function parseRooms(workbook) {
   const ws = workbook.getWorksheet('Rooms');
   if (!ws) return { rows: [], checkInNotes: [] };
@@ -138,6 +164,7 @@ function parseRooms(workbook) {
       party: cellText(row.getCell(3)),
       occupants,
       dates,
+      roomNumber: cellText(row.getCell(12)),
     });
   });
   return { rows, checkInNotes };
@@ -269,19 +296,37 @@ function parseWeddingDayPlan(workbook) {
   return days;
 }
 
+// Columns: Date(1) Time(2) Event/Task(3) Venue(4) Owner of Task(5)
+// General Notes(6) Venue Address(7). Date and Time are separate columns
+// (e.g. "Thu, Nov 19" / a real time-of-day value or free text like "Before
+// Noon") rather than one combined string — Time already comes back from
+// cellText() as a clean clock string ("7:30 PM") when it's a real time, so
+// no regex date/time extraction is needed here at all. The header row
+// position has moved before (title rows + a blank-row count that isn't
+// fixed), so this locates it by content ("Event / Task" in column 3)
+// instead of a hardcoded row number.
 function parseEventDetails(workbook) {
   const ws = workbook.getWorksheet('Event Details');
   if (!ws) return [];
   const rows = [];
-  ws.eachRow((row, rowNumber) => {
-    if (rowNumber <= 2) return; // title row + header row
-    const label = cellText(row.getCell(2));
+  let headerSeen = false;
+  ws.eachRow((row) => {
+    const label = cellText(row.getCell(3));
+    if (!headerSeen) {
+      if (label === 'Event / Task') headerSeen = true;
+      return;
+    }
     if (!label) return;
+    const date = cellText(row.getCell(1));
     rows.push({
-      dateTimeRaw: cellText(row.getCell(1)),
+      date,
+      dateKey: parseShortDateToKey(date),
+      time: cellText(row.getCell(2)),
       label,
-      venue: cellText(row.getCell(3)),
-      address: cellText(row.getCell(6)),
+      venue: cellText(row.getCell(4)),
+      owner: cellText(row.getCell(5)),
+      notes: cellText(row.getCell(6)),
+      address: cellText(row.getCell(7)),
     });
   });
   return rows;

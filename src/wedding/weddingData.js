@@ -1,8 +1,12 @@
-// Source of truth for the wedding schedule.
-// Manually transcribed from the Google Sheet's "Event Details" tab (free-text
-// dates/times there aren't safely auto-parseable — see server/sheetSync.js
-// for the tabs that ARE live-synced). Re-sync this file by hand if that tab
-// is edited again.
+// Structural skeleton for the wedding schedule — which days exist, which
+// events happen on each, in what order, and what to call each one. This is
+// deliberately NOT where venue/address/note live anymore: every event here
+// has a matching entry in server/sheetMapping.js's EVENT_DETAILS_MAP, which
+// pulls venue/address/note straight from the "Event Details" sheet tab on
+// every sync (server/sheetEnrichment.js) — the sheet is the single source
+// of truth for that content, so it's never duplicated here where it could
+// drift out of sync (which is exactly what happened before this file was
+// cleaned up: a few venues here had gone stale against the sheet).
 //
 // `timeKind` drives how the time is displayed (so the "onwards"/"से"/"నుండి"
 // qualifier can be translated instead of baked into a fixed English string):
@@ -12,22 +16,19 @@
 //                 or vague/relative text like "Before Noon" — either way, just
 //                 printed as-is)
 //
-// `start`/`end` (24h) are only used to generate .ics reminders. An event
-// with no `start` simply gets no "+ Calendar" button (there's no real clock
-// time to add — e.g. "Following Pelli Koothuru Ceremony").
+// `displayTime`/`displayStart`/`displayEnd`/`start`/`end` below ARE still
+// real fallback values, not stale duplicates — they're only ever shown
+// for the handful of events whose sheet row has no time value at all
+// (e.g. Breakfast), or in the first second or two after a fresh server
+// start before the first sheet sync completes. Every event with a real
+// sheet time gets it overridden immediately regardless.
 //
-// `address` is intentionally null until a real address is known — the UI
-// only renders a "Get Directions" link once one is filled in.
-//
-// `note` is optional extra context shown under the venue (and included in
-// the AI's context) — carried over from the sheet's "General Notes" column.
+// `venue`/`address`/`note` are deliberately omitted below (not even null)
+// — they come from the sheet alone; see EVENT_DETAILS_MAP.
 
 export const WEDDING = {
   dateRangeDisplay: 'November 19 – 22, 2026',
 };
-
-const MEHER_HOME_ADDRESS = '26-20-5, Swamy St, beside G3 (Raj, Beside Raj Yuvaraj Theatre, Gandhi Nagar, Vijayawada, Andhra Pradesh 520003';
-const VIDIDHI_ILLU_ADDRESS = 'Valluru Purnachandra Rao Rd, Chandra Mouli Puram, Sriram Nagar, Vijayawada, Andhra Pradesh 520010';
 
 export const SCHEDULE = [
   {
@@ -40,16 +41,18 @@ export const SCHEDULE = [
         title: 'Airport Pickups',
         timeKind: 'exact',
         displayTime: 'All Day',
-        venue: 'Airport',
-        address: null,
+      },
+      {
+        id: 'thu-breakfast',
+        title: 'Breakfast',
+        timeKind: 'exact',
+        displayTime: 'Morning',
       },
       {
         id: 'thu-lunch',
         title: 'Lunch',
         timeKind: 'onwards',
         displayTime: '12:30 PM',
-        venue: 'Meher Home',
-        address: null,
         start: '12:30',
         end: '14:30',
       },
@@ -59,12 +62,15 @@ export const SCHEDULE = [
         timeKind: 'range',
         displayStart: '7:30 PM',
         displayEnd: '12:00 AM',
-        venue: '24K Convention Center',
-        address: null,
-        note: 'Everyone required should be at the hall by 7:30 PM.',
         start: '19:30',
         end: '00:00',
         endDate: '2026-11-20',
+      },
+      {
+        id: 'thu-dinner',
+        title: 'Dinner',
+        timeKind: 'exact',
+        displayTime: 'Evening',
       },
     ],
   },
@@ -74,12 +80,16 @@ export const SCHEDULE = [
     dateDisplay: 'Nov 20, 2026',
     events: [
       {
+        id: 'fri-breakfast',
+        title: 'Breakfast',
+        timeKind: 'exact',
+        displayTime: 'Morning',
+      },
+      {
         id: 'fri-photoshoot',
         title: 'Family Photoshoot',
         timeKind: 'onwards',
         displayTime: '11:00 AM',
-        venue: 'Madhuram (Goutham Sridevi Residence)',
-        address: null,
         start: '11:00',
         end: '13:00',
       },
@@ -88,18 +98,22 @@ export const SCHEDULE = [
         title: 'Lunch',
         timeKind: 'onwards',
         displayTime: '12:30 PM',
-        venue: 'Madhuram (Goutham Sridevi Residence)',
-        address: null,
         start: '12:30',
         end: '14:30',
+      },
+      {
+        id: 'fri-durga-gudi-trips',
+        title: 'Durga Gudi Trips',
+        timeKind: 'onwards',
+        displayTime: '3:00 PM',
+        start: '15:00',
+        end: '17:00',
       },
       {
         id: 'fri-dinner',
         title: 'Dinner',
         timeKind: 'onwards',
         displayTime: '7:30 PM',
-        venue: 'Hotel Ilapuram',
-        address: null,
         start: '19:30',
         end: '21:30',
       },
@@ -111,13 +125,17 @@ export const SCHEDULE = [
     dateDisplay: 'Nov 21, 2026',
     events: [
       {
+        id: 'sat-breakfast',
+        title: 'Breakfast',
+        timeKind: 'exact',
+        displayTime: 'Morning',
+      },
+      {
         id: 'sat-haldi',
         title: 'Haldi (Muhurtham)',
         timeKind: 'range',
         displayStart: '8:15 AM',
         displayEnd: '9:30 AM',
-        venue: 'Meher Home',
-        address: MEHER_HOME_ADDRESS,
         start: '08:15',
         end: '09:30',
       },
@@ -126,8 +144,6 @@ export const SCHEDULE = [
         title: 'Pellikuturu',
         timeKind: 'onwards',
         displayTime: '11:00 AM',
-        venue: 'Meher Home',
-        address: MEHER_HOME_ADDRESS,
         start: '11:00',
         end: '13:00',
       },
@@ -136,16 +152,12 @@ export const SCHEDULE = [
         title: 'Lunch',
         timeKind: 'exact',
         displayTime: 'Following Pelli Koothuru Ceremony',
-        venue: 'Meher Home',
-        address: MEHER_HOME_ADDRESS,
       },
       {
         id: 'sat-mehendi',
         title: 'Mehendi',
         timeKind: 'onwards',
         displayTime: '3:00 PM',
-        venue: 'Meher Home',
-        address: MEHER_HOME_ADDRESS,
         start: '15:00',
         end: '17:00',
       },
@@ -154,8 +166,6 @@ export const SCHEDULE = [
         title: 'Dinner',
         timeKind: 'onwards',
         displayTime: '7:30 PM',
-        venue: 'Meher Home',
-        address: MEHER_HOME_ADDRESS,
         start: '19:30',
         end: '21:30',
       },
@@ -172,9 +182,6 @@ export const SCHEDULE = [
         timeKind: 'range',
         displayStart: '4:00 AM',
         displayEnd: '7:00 AM',
-        venue: 'Meher Home',
-        address: MEHER_HOME_ADDRESS,
-        note: 'Prasanna and Rajani to participate; Rajani will coordinate with Poojari Garu.',
         start: '04:00',
         end: '07:00',
       },
@@ -183,9 +190,6 @@ export const SCHEDULE = [
         title: 'Leave for Vinukonda',
         timeKind: 'exact',
         displayTime: '6:00 AM',
-        venue: 'Meher Home',
-        address: MEHER_HOME_ADDRESS,
-        note: 'Praveen & Mani — car required; vehicle arrangement owner TBD.',
         start: '06:00',
         end: '07:00',
       },
@@ -194,8 +198,6 @@ export const SCHEDULE = [
         title: 'Brunch',
         timeKind: 'onwards',
         displayTime: '10:30 AM',
-        venue: 'Meher Home',
-        address: MEHER_HOME_ADDRESS,
         start: '10:30',
         end: '12:30',
       },
@@ -204,18 +206,12 @@ export const SCHEDULE = [
         title: 'Groom Party Coordination',
         timeKind: 'exact',
         displayTime: 'Before Noon',
-        venue: 'Vinukonda / Vididhi Illu',
-        address: null,
-        note: "Rajani to check details with Groom's Father and obtain groom party information.",
       },
       {
         id: 'sun-bring-groom-party',
         title: 'Bring Groom Party to Vididhi Illu',
         timeKind: 'exact',
         displayTime: '12:00 PM',
-        venue: 'Vididhi Illu',
-        address: VIDIDHI_ILLU_ADDRESS,
-        note: 'Praveen & Mani — bringing groom party from Vinukonda, aiming for noon arrival.',
         start: '12:00',
         end: '13:00',
       },
@@ -224,17 +220,12 @@ export const SCHEDULE = [
         title: 'Arrange Groom Party Lunch',
         timeKind: 'exact',
         displayTime: 'Lunch',
-        venue: 'Vididhi Illu',
-        address: VIDIDHI_ILLU_ADDRESS,
-        note: 'Siddhu — coordinating lunch arrangements for the groom party.',
       },
       {
         id: 'sun-wedding-event',
         title: 'Wedding Event (Programme Begins)',
         timeKind: 'onwards',
         displayTime: '3:00 PM',
-        venue: 'A Convention Centre',
-        address: null,
         start: '15:00',
         end: '17:00',
       },
@@ -243,10 +234,14 @@ export const SCHEDULE = [
         title: 'Muhurtham',
         timeKind: 'exact',
         displayTime: '8:53 PM',
-        venue: 'A Convention Centre',
-        address: null,
         start: '20:53',
         end: '21:53',
+      },
+      {
+        id: 'sun-dinner',
+        title: 'Dinner',
+        timeKind: 'exact',
+        displayTime: 'Evening',
       },
     ],
   },

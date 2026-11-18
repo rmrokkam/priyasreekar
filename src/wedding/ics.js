@@ -13,6 +13,7 @@ function nowStamp() {
 }
 
 function escapeIcsText(value) {
+  if (!value) return '';
   return value.replace(/[\\,;]/g, (match) => `\\${match}`).replace(/\n/g, '\\n');
 }
 

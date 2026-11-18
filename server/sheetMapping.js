@@ -46,16 +46,35 @@ export const FOOD_EVENT_MAP = {
 //     used for these
 //   - 'address-only': the sheet's own date/time text is too vague to show
 //     (e.g. "Nov 22 Evening" for an event that's already pinned to an exact
-//     time elsewhere) — only pulls the address through, never touches
+//     time elsewhere) — pulls venue/address/notes through, never touches
 //     displayTime
+//
+// Venue and notes sync from the sheet for every kind above, regardless —
+// the static venue/note in weddingData.js is only the fallback shown
+// before the first sync.
 export const EVENT_DETAILS_MAP = {
   'thu-airport-pickups': { label: 'Airport Pickups', displayKind: 'verbatim' },
+  // Breakfast has no set time in the sheet (the static "Morning" fallback
+  // stays), but still date-disambiguated so a sheet-added time/venue would
+  // sync correctly rather than grabbing some other day's Breakfast row.
+  'thu-breakfast': { label: 'Breakfast', date: 'Thu, Nov 19', displayKind: 'verbatim' },
+  'thu-lunch': { label: 'Lunch', date: 'Thu, Nov 19', displayKind: 'verbatim' },
   'thu-sangeet': { label: 'Be at the Hall', displayKind: 'range-fixed-end', fixedEndDisplay: '12:00 AM', fixedEnd24: '00:00' },
+  'thu-dinner': { label: 'Dinner', date: 'Thu, Nov 19', displayKind: 'verbatim' },
+  'fri-breakfast': { label: 'Breakfast', date: 'Fri, Nov 20', displayKind: 'verbatim' },
   'fri-photoshoot': { label: 'Photo Shoot', displayKind: 'onwards' },
+  'fri-durga-gudi-trips': { label: 'Durga Gudi Trips', displayKind: 'onwards' },
+  'fri-lunch': { label: 'Lunch', date: 'Fri, Nov 20', displayKind: 'verbatim' },
+  'fri-dinner': { label: 'Dinner', date: 'Fri, Nov 20', displayKind: 'verbatim' },
+  'sat-breakfast': { label: 'Breakfast', date: 'Sat, Nov 21', displayKind: 'verbatim' },
   'sat-haldi': { startLabel: 'Priya Ready for Haldi', endLabel: 'Haldi Completion', displayKind: 'range' },
   'sat-pellikuturu': { label: 'Pelli Koothuru', displayKind: 'onwards' },
-  'sat-lunch': { label: 'Lunch', displayKind: 'verbatim' },
+  // "Lunch"/"Dinner" alone aren't unique — the sheet now has a generic
+  // daily Breakfast/Lunch/Dinner row for every day — so every one of these
+  // needs the date to find the right row.
+  'sat-lunch': { label: 'Lunch', date: 'Sat, Nov 21', displayKind: 'verbatim' },
   'sat-mehendi': { label: 'Mehendi', displayKind: 'onwards' },
+  'sat-dinner': { label: 'Dinner', date: 'Sat, Nov 21', displayKind: 'verbatim' },
   'sun-vratam': {
     label: 'Satyanarayana Swamy Vratham / Pooja with Priya',
     displayKind: 'range-fixed-end',
@@ -63,9 +82,13 @@ export const EVENT_DETAILS_MAP = {
     fixedEnd24: '07:00',
   },
   'sun-leave-vinukonda': { label: 'Leave for Vinukonda', displayKind: 'exact' },
+  // "Brunch" is this family's name for Sunday's late-morning meal — the
+  // sheet still just calls it "Lunch" (there's no separate "Brunch" row).
+  'sun-brunch': { label: 'Lunch', date: 'Sun, Nov 22', displayKind: 'verbatim' },
   'sun-groom-party-coordination': { label: 'Groom Party Coordination', displayKind: 'verbatim' },
   'sun-bring-groom-party': { label: 'Bring Groom Party to Vididhi Illu', displayKind: 'exact' },
   'sun-groom-party-lunch': { label: 'Arrange Groom Party Lunch', displayKind: 'verbatim' },
   'sun-wedding-event': { label: 'Marriage', displayKind: 'address-only' },
   'sun-muhurtham': { label: 'Marriage', displayKind: 'address-only' },
+  'sun-dinner': { label: 'Dinner', date: 'Sun, Nov 22', displayKind: 'verbatim' },
 };

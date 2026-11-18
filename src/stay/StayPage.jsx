@@ -54,6 +54,13 @@ export default function StayPage() {
                 </div>
               </div>
 
+              {room.roomNumber ? (
+                <div className="rc-field">
+                  <div className="rc-field-label">{t('roomNumberLabel')}</div>
+                  <div className="rc-field-value">{room.roomNumber}</div>
+                </div>
+              ) : null}
+
               {room.party ? (
                 <div className="rc-field">
                   <div className="rc-field-label">{t('sideLabel')}</div>

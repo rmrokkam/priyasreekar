@@ -1,4 +1,5 @@
 import { WEDDING, SCHEDULE } from '../src/wedding/weddingData.js';
+import { buildMergedSchedule } from '../src/wedding/scheduleMerge.js';
 import { getSheetData } from './sheetSync.js';
 import { getEventEnrichment } from './sheetEnrichment.js';
 
@@ -9,7 +10,7 @@ import { getEventEnrichment } from './sheetEnrichment.js';
 // apart — including the live-synced "Event Details" time/location updates.
 function formatEventTime(event) {
   if (event.timeKind === 'range') {
-    return `${event.displayStart} - ${event.displayEnd}`;
+    return event.displayEnd ? `${event.displayStart} - ${event.displayEnd}` : event.displayStart;
   }
   if (event.timeKind === 'onwards') {
     return `${event.displayTime} onwards`;
@@ -18,14 +19,15 @@ function formatEventTime(event) {
 }
 
 export function buildScheduleContext() {
-  const { scheduleOverrides } = getEventEnrichment();
+  const { scheduleOverrides, autoEvents } = getEventEnrichment();
+  const schedule = buildMergedSchedule(SCHEDULE, scheduleOverrides, autoEvents);
   const lines = [`Wedding dates: ${WEDDING.dateRangeDisplay}`, ''];
 
-  for (const day of SCHEDULE) {
+  for (const day of schedule) {
     lines.push(`${day.dayLabel}, ${day.dateDisplay}:`);
-    for (const baseEvent of day.events) {
-      const event = { ...baseEvent, ...(scheduleOverrides[baseEvent.id] || {}) };
-      const venue = event.address ? `${event.venue} (${event.address})` : `${event.venue} (exact address not yet available)`;
+    for (const event of day.events) {
+      const venueText = event.venue ?? 'venue not yet available';
+      const venue = event.address ? `${venueText} (${event.address})` : `${venueText} (exact address not yet available)`;
       const note = event.note ? ` [Note: ${event.note}]` : '';
       lines.push(`  - ${formatEventTime(event)}: ${event.title} at ${venue}${note}`);
     }
@@ -51,7 +53,7 @@ export function buildSheetContext() {
   }
 
   if (foodArrangements.length) {
-    lines.push('Food arrangements by date (where each meal is sourced from):');
+    lines.push('Food arrangements by date (venue for each meal):');
     for (const row of foodArrangements) {
       lines.push(`  - ${row.date}: Breakfast - ${row.breakfast || 'n/a'}; Lunch - ${row.lunch || 'n/a'}; Dinner - ${row.dinner || 'n/a'}`);
     }
@@ -63,7 +65,8 @@ export function buildSheetContext() {
     for (const row of rooms) {
       const dateRange = row.dates.length ? ` (staying: ${row.dates.join(', ')})` : '';
       const party = row.party ? ` [Party: ${row.party}]` : '';
-      lines.push(`  - ${row.hotel}${row.roomType ? ` (${row.roomType})` : ''}: ${row.occupants.join(', ')}${party}${dateRange}`);
+      const roomNumber = row.roomNumber ? ` [Room: ${row.roomNumber}]` : '';
+      lines.push(`  - ${row.hotel}${row.roomType ? ` (${row.roomType})` : ''}: ${row.occupants.join(', ')}${roomNumber}${party}${dateRange}`);
     }
     lines.push('');
   }

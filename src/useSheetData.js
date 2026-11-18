@@ -4,6 +4,7 @@ const EMPTY = {
   dressCodeByEventId: {},
   foodByEventId: {},
   scheduleOverrides: {},
+  autoEvents: [],
   rooms: [],
   checkInNotes: [],
   travel: [],

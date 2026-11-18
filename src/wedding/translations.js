@@ -59,6 +59,7 @@ export const UI_TEXT = {
     navDayPlan: 'Wedding Day Plan',
     dayPlanHeading: 'Wedding Day Plan',
     responsibilityLabel: 'Responsibility',
+    navPhotos: 'Photos',
   },
   te: {
     eyebrow: 'మీకు ఆహ్వానం',
@@ -98,6 +99,7 @@ export const UI_TEXT = {
     navDayPlan: 'వివాహ దినం ప్రణాళిక',
     dayPlanHeading: 'వివాహ దినం ప్రణాళిక',
     responsibilityLabel: 'బాధ్యత',
+    navPhotos: 'ఫోటోలు',
   },
   hi: {
     eyebrow: 'आपको आमंत्रित किया गया है',
@@ -137,6 +139,7 @@ export const UI_TEXT = {
     navDayPlan: 'शादी के दिन की योजना',
     dayPlanHeading: 'शादी के दिन की योजना',
     responsibilityLabel: 'ज़िम्मेदारी',
+    navPhotos: 'तस्वीरें',
   },
 };
 

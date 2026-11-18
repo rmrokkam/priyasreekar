@@ -17,7 +17,7 @@ export default function App() {
           <Route path="/" element={<WeddingPage />} />
           <Route path="/stay" element={<StayPage />} />
           <Route path="/travel" element={<TravelPage />} />
-          <Route path="/day-plan" element={<WeddingDayPlanPage />} />
+          <Route path="/wedding-day-plan" element={<WeddingDayPlanPage />} />
         </Routes>
         {/* Rendered once here (not inside each page) so it never unmounts on
             navigation — the conversation, panel position/size, and open/

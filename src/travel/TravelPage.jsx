@@ -1,7 +1,8 @@
 import React from 'react';
 import { useLanguage } from '../LanguageContext';
 import { useSheetData } from '../useSheetData';
-import { UI_TEXT, DEFAULT_LANGUAGE, WEDDING_TITLE } from '../wedding/translations';
+import { UI_TEXT, DEFAULT_LANGUAGE, WEDDING_TITLE, DISPLAY_TIME_TRANSLATIONS } from '../wedding/translations';
+import { translateNameList, translatePickup, translateTravelDate } from '../wedding/sheetTranslations';
 import '../wedding/WeddingPage.css';
 import '../ReadableCard.css';
 
@@ -9,6 +10,7 @@ export default function TravelPage() {
   const { language } = useLanguage();
   const { travel, lastSynced } = useSheetData();
   const t = (key) => UI_TEXT[language][key] ?? UI_TEXT[DEFAULT_LANGUAGE][key];
+  const translateTimePhrase = (text) => DISPLAY_TIME_TRANSLATIONS[text]?.[language] ?? text;
 
   return (
     <div className="rw-page">
@@ -23,14 +25,16 @@ export default function TravelPage() {
         <div className="rc-cards">
           {travel.map((row, i) => (
             <div className="rc-card" key={i}>
-              <div className="rc-card-title">{row.familyMembers || row.departureFamilyMember || '—'}</div>
+              <div className="rc-card-title">
+                {translateNameList(row.familyMembers || row.departureFamilyMember || '—', language)}
+              </div>
 
               {row.arrivalDate ? (
                 <div className="rc-field">
                   <div className="rc-field-label">{t('arrival')}</div>
                   <div className="rc-field-value">
-                    {row.arrivalDate}
-                    {row.arrivalTime ? `, ${row.arrivalTime}` : ''}
+                    {translateTravelDate(row.arrivalDate, language, translateTimePhrase)}
+                    {row.arrivalTime ? `, ${translateTimePhrase(row.arrivalTime)}` : ''}
                   </div>
                   {row.arrivalDetails ? <div className="rc-field-detail">{row.arrivalDetails}</div> : null}
                 </div>
@@ -39,7 +43,7 @@ export default function TravelPage() {
               {row.departureDate ? (
                 <div className="rc-field">
                   <div className="rc-field-label">{t('departure')}</div>
-                  <div className="rc-field-value">{row.departureDate}</div>
+                  <div className="rc-field-value">{translateTravelDate(row.departureDate, language, translateTimePhrase)}</div>
                   {row.departureDetails ? <div className="rc-field-detail">{row.departureDetails}</div> : null}
                 </div>
               ) : null}
@@ -47,7 +51,7 @@ export default function TravelPage() {
               {row.pickUp ? (
                 <div className="rc-field">
                   <div className="rc-field-label">{t('pickup')}</div>
-                  <div className="rc-field-value">{row.pickUp}</div>
+                  <div className="rc-field-value">{translatePickup(row.pickUp, language)}</div>
                 </div>
               ) : null}
 

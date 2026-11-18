@@ -174,7 +174,7 @@ export const SCHEDULE = [
         displayEnd: '7:00 AM',
         venue: 'Meher Home',
         address: MEHER_HOME_ADDRESS,
-        note: 'Anna and Vadhina to participate; Vadhina will coordinate with Poojari Garu.',
+        note: 'Prasanna and Rajani to participate; Rajani will coordinate with Poojari Garu.',
         start: '04:00',
         end: '07:00',
       },
@@ -206,7 +206,7 @@ export const SCHEDULE = [
         displayTime: 'Before Noon',
         venue: 'Vinukonda / Vididhi Illu',
         address: null,
-        note: "Vadhina to check details with Groom's Father and obtain groom party information.",
+        note: "Rajani to check details with Groom's Father and obtain groom party information.",
       },
       {
         id: 'sun-bring-groom-party',

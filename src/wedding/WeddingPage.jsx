@@ -1,7 +1,8 @@
 import React, { useState } from 'react';
 import { WEDDING, SCHEDULE } from './weddingData';
 import { buildEventIcs, buildFullScheduleIcs, downloadIcs } from './ics';
-import { DEFAULT_LANGUAGE, UI_TEXT, DAY_LABELS, EVENT_TITLES, WEDDING_TITLE } from './translations';
+import { DEFAULT_LANGUAGE, UI_TEXT, DAY_LABELS, EVENT_TITLES, WEDDING_TITLE, DISPLAY_TIME_TRANSLATIONS } from './translations';
+import { translateVenue, translateNote } from './sheetTranslations';
 import { useLanguage } from '../LanguageContext';
 import { useSheetData } from '../useSheetData';
 import '../ReadableCard.css';
@@ -32,6 +33,10 @@ export default function WeddingPage() {
   const t = (key) => UI_TEXT[language][key] ?? UI_TEXT[DEFAULT_LANGUAGE][key];
   const translateDay = (dayLabel) => DAY_LABELS[dayLabel]?.[language] ?? dayLabel;
   const translateEventTitle = (eventId, fallbackTitle) => EVENT_TITLES[eventId]?.[language] ?? fallbackTitle;
+  // Only vague/relative phrases (e.g. "Before Noon") are in this map — a
+  // real clock time like "8:15 AM" simply isn't a key in it, so it passes
+  // through unchanged.
+  const translateDisplayTime = (text) => DISPLAY_TIME_TRANSLATIONS[text]?.[language] ?? text;
 
   // Merges live-synced time/address updates (from the "Event Details" tab)
   // onto the static schedule, so the page, the .ics export, and the AI
@@ -46,9 +51,9 @@ export default function WeddingPage() {
       return `${event.displayStart} – ${event.displayEnd}`;
     }
     if (event.timeKind === 'onwards') {
-      return `${event.displayTime} ${t('onwards')}`;
+      return `${translateDisplayTime(event.displayTime)} ${t('onwards')}`;
     }
-    return event.displayTime;
+    return translateDisplayTime(event.displayTime);
   };
 
   const handleAddEvent = (day, event) => {
@@ -108,7 +113,7 @@ export default function WeddingPage() {
 
                     <div className="rc-field">
                       <div className="rc-field-label">{t('venueLabel')}</div>
-                      <div className="rc-field-value">{event.venue}</div>
+                      <div className="rc-field-value">{translateVenue(event.venue, language)}</div>
                     </div>
 
                     {food ? (
@@ -118,7 +123,7 @@ export default function WeddingPage() {
                       </div>
                     ) : null}
 
-                    {event.note ? <div className="rc-note">{event.note}</div> : null}
+                    {event.note ? <div className="rc-note">{translateNote(event.note, language)}</div> : null}
 
                     {event.start || event.address ? (
                       <div className="rc-card-actions">

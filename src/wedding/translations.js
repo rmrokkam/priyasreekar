@@ -140,6 +140,33 @@ export const UI_TEXT = {
   },
 };
 
+// A handful of event times are vague/relative phrases rather than a clock
+// time (e.g. "Before Noon", "All Day") — those come through as plain
+// English in weddingData.js (and, for a few, the same text verbatim from
+// the sheet's "Event Details" tab), so they need their own translation
+// lookup rather than going untranslated like a real clock time (which
+// doesn't need translating — "8:15 AM" reads fine in every language here).
+export const DISPLAY_TIME_TRANSLATIONS = {
+  'All Day': { en: 'All Day', te: 'రోజంతా', hi: 'पूरे दिन' },
+  'Before Noon': { en: 'Before Noon', te: 'మధ్యాహ్నానికి ముందు', hi: 'दोपहर से पहले' },
+  'Following Pelli Koothuru Ceremony': {
+    en: 'Following Pelli Koothuru Ceremony',
+    te: 'పెళ్లికూతురు కార్యక్రమం తర్వాత',
+    hi: 'पेल्लिकूतुरु समारोह के बाद',
+  },
+  Lunch: { en: 'Lunch', te: 'భోజన సమయంలో', hi: 'दोपहर के भोजन के समय' },
+  // Shared with Travel (arrival/departure time-of-day) and the Wedding Day
+  // Plan page's free-text "Time" column.
+  'Late Night': { te: 'రాత్రి ఆలస్యంగా', hi: 'देर रात' },
+  Morning: { te: 'ఉదయం', hi: 'सुबह' },
+  Afternoon: { te: 'మధ్యాహ్నం', hi: 'दोपहर' },
+  Evening: { te: 'సాయంత్రం', hi: 'शाम' },
+  'Before ceremony': { te: 'కార్యక్రమానికి ముందు', hi: 'समारोह से पहले' },
+  'During Kallagollu': { te: 'కాళ్ళగొల్లు సమయంలో', hi: 'कल्लगोल्लु के दौरान' },
+  'After Mangalyadharana': { te: 'మంగళ్యధారణ తర్వాత', hi: 'मंगल्यधारण के बाद' },
+  Following: { te: 'తర్వాత', hi: 'उसके बाद' },
+};
+
 export const DAY_LABELS = {
   Thursday: { en: 'Thursday', te: 'గురువారం', hi: 'गुरुवार' },
   Friday: { en: 'Friday', te: 'శుక్రవారం', hi: 'शुक्रवार' },

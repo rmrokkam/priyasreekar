@@ -169,8 +169,21 @@ function parseTravel(workbook) {
   return rows;
 }
 
-const MONTH_NAME_RE =
-  /^(January|February|March|April|May|June|July|August|September|October|November|December)\b/i;
+const MONTH_NAMES_FULL = [
+  'January',
+  'February',
+  'March',
+  'April',
+  'May',
+  'June',
+  'July',
+  'August',
+  'September',
+  'October',
+  'November',
+  'December',
+];
+const MONTH_NAME_DAY_RE = new RegExp(`^(${MONTH_NAMES_FULL.join('|')})\\s+(\\d{1,2})\\b`, 'i');
 
 // The "Wedding Day Plan" tab isn't a clean grid like the other tabs — it's
 // a free-form, hand-authored run-of-show: a day divider, then a mix of
@@ -188,8 +201,11 @@ function parseWeddingDayPlan(workbook) {
   let currentDay = null;
   let tableMode = null; // null | 'time' | 'person'
 
-  const startDay = (heading) => {
-    currentDay = { heading, blocks: [] };
+  // dateKey (YYYY-MM-DD) lets the frontend format the heading natively per
+  // language via Intl, instead of needing a manual day-heading translation
+  // that would break the moment the date wording changes.
+  const startDay = (heading, dateKey) => {
+    currentDay = { heading, dateKey: dateKey ?? null, blocks: [] };
     days.push(currentDay);
     tableMode = null;
   };
@@ -209,11 +225,14 @@ function parseWeddingDayPlan(workbook) {
         // Match the sheet's own "Month Day (Weekday)" style rather than
         // cellText's plain "Mon D, YYYY" (which drops the weekday).
         const weekday = rawValue.toLocaleDateString('en-US', { weekday: 'long', timeZone: 'UTC' });
-        startDay(`${c1} (${weekday})`);
+        startDay(`${c1} (${weekday})`, toDateKey(rawValue));
         return;
       }
-      if (MONTH_NAME_RE.test(c1)) {
-        startDay(c1);
+      const monthDayMatch = c1.match(MONTH_NAME_DAY_RE);
+      if (monthDayMatch) {
+        const monthIndex = MONTH_NAMES_FULL.findIndex((m) => m.toLowerCase() === monthDayMatch[1].toLowerCase());
+        const dateKey = `2026-${String(monthIndex + 1).padStart(2, '0')}-${String(parseInt(monthDayMatch[2], 10)).padStart(2, '0')}`;
+        startDay(c1, dateKey);
         return;
       }
     }

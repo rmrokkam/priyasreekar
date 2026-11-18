@@ -2,13 +2,17 @@ import React from 'react';
 import { useLanguage } from '../LanguageContext';
 import { useSheetData } from '../useSheetData';
 import { UI_TEXT, DEFAULT_LANGUAGE, WEDDING_TITLE } from '../wedding/translations';
+import { translateName, translateParty, translateRoomType, translateCheckInNote } from '../wedding/sheetTranslations';
 import '../wedding/WeddingPage.css';
 import '../ReadableCard.css';
 
-function formatDateKey(dateKey) {
+const LOCALE_BY_LANGUAGE = { en: 'en-US', te: 'te-IN', hi: 'hi-IN' };
+
+function formatDateKey(dateKey, language) {
   const [, month, day] = dateKey.split('-').map(Number);
   const date = new Date(Date.UTC(2026, month - 1, day));
-  return date.toLocaleDateString('en-US', { month: 'short', day: 'numeric', timeZone: 'UTC' });
+  const locale = LOCALE_BY_LANGUAGE[language] ?? 'en-US';
+  return date.toLocaleDateString(locale, { month: 'short', day: 'numeric', timeZone: 'UTC' });
 }
 
 export default function StayPage() {
@@ -29,7 +33,7 @@ export default function StayPage() {
             <div className="rc-card-title">{t('checkInHeading')}</div>
             {checkInNotes.map((note, i) => (
               <div className="rc-field-value rc-checkin-note" key={i}>
-                {note}
+                {translateCheckInNote(note, language)}
               </div>
             ))}
           </div>
@@ -40,27 +44,27 @@ export default function StayPage() {
         <div className="rc-cards">
           {rooms.map((room, i) => (
             <div className="rc-card" key={i}>
-              <div className="rc-card-title">{room.occupants.join(', ')}</div>
+              <div className="rc-card-title">{room.occupants.map((o) => translateName(o, language)).join(', ')}</div>
 
               <div className="rc-field">
                 <div className="rc-field-label">{t('roomLabel')}</div>
                 <div className="rc-field-value">
                   {room.hotel}
-                  {room.roomType ? ` — ${room.roomType}` : ''}
+                  {room.roomType ? ` — ${translateRoomType(room.roomType, language)}` : ''}
                 </div>
               </div>
 
               {room.party ? (
                 <div className="rc-field">
                   <div className="rc-field-label">{t('sideLabel')}</div>
-                  <div className="rc-field-value">{room.party}</div>
+                  <div className="rc-field-value">{translateParty(room.party, language)}</div>
                 </div>
               ) : null}
 
               {room.dates.length ? (
                 <div className="rc-field">
                   <div className="rc-field-label">{t('stayDates')}</div>
-                  <div className="rc-field-value">{room.dates.map(formatDateKey).join(', ')}</div>
+                  <div className="rc-field-value">{room.dates.map((d) => formatDateKey(d, language)).join(', ')}</div>
                 </div>
               ) : null}
             </div>
